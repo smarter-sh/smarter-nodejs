@@ -7,15 +7,17 @@ updates:
       - "javascript"
       - "automated pr"
     schedule:
-      interval: "monthly"
+      interval: "semiannually"
     target-branch: "alpha"
-    groups:
-      # @vitest/coverage-v8 has an exact peer dependency on vitest: bump them in one pull request.
-      vitest:
-        patterns:
-          - "vitest"
-          - "@vitest/*"
     ignore:
+      # No Dependabot updates of vitest and @vitest/*: update them by hand, together, e.g.
+      #   npm install -D --save-exact vitest@<version> @vitest/coverage-v8@<version>
+      # @vitest/coverage-v8 has an exact peer dependency on vitest. Dependabot bumped only coverage-v8 to 5.1.2,
+      # in #46, and left vitest at 5.0.5. npm ci then failed with ERESOLVE. Once #46 was merged, every run on alpha
+      # and on the release pull request #48 failed at the install. Their versions must move in one change, so they
+      # are no longer left to Dependabot.
+      - dependency-name: "vitest"
+      - dependency-name: "@vitest/*"
       # 10.x needs conventional-changelog-writer 9, and @semantic-release/release-notes-generator
       # 14 still loads writer 8. See release.config.js.
       - dependency-name: "conventional-changelog-conventionalcommits"
@@ -26,5 +28,5 @@ updates:
       - "dependencies"
       - "automated pr"
     schedule:
-      interval: "monthly"
+      interval: "semiannually"
     target-branch: "alpha"
