@@ -9,6 +9,12 @@ updates:
     schedule:
       interval: "monthly"
     target-branch: "alpha"
+    groups:
+      # @vitest/coverage-v8 has an exact peer dependency on vitest: bump them in one pull request.
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
     ignore:
       # 10.x needs conventional-changelog-writer 9, and @semantic-release/release-notes-generator
       # 14 still loads writer 8. See release.config.js.
