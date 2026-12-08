@@ -5,15 +5,25 @@
 #
 #   test               the whole of test.yml (type-check, lint, unit tests)
 #   build              the whole of build.yml (build dist/, check the package)
-#   semantic-release   version, CHANGELOG.md, tag, GitHub release. See
+#   semantic-release   tag and GitHub release; on main, also the version and
+#                      CHANGELOG.md, committed before the tag. See
 #                      release.config.js. Runs only if test and build passed.
-#   publish            build the new tag and publish it to npm, with the
-#                      latest dist-tag from main, and alpha or beta from those
-#                      branches, so that `npm install @smarter.sh/api` never
-#                      gets a prerelease
+#   publish            build the new tag, with the release's version written
+#                      into it, and publish it to npm, with the latest dist-tag
+#                      from main, and alpha or beta from those branches, so
+#                      that `npm install @smarter.sh/api` never gets a
+#                      prerelease
 #   merge-main         after a release on main, merge main into alpha and beta,
-#                      so that the next pull request from alpha starts from
-#                      the release commit instead of conflicting with it
+#                      so that they have its tag, and the next prerelease
+#                      counts from it
+#
+# Only main commits release files (release.config.js). A prerelease from alpha
+# or beta tags the pushed commit as it is, and the publish job writes its
+# version into package.json and src/version.ts before it builds. So alpha and
+# beta never change the lines that main's release commit changes, and neither
+# merge-main nor the next pull request from alpha to main can conflict on
+# them. merge-main is a plain merge: a conflict in the code fails the job, for
+# a person to merge by hand.
 #
 # A push whose commits since the last tag are all docs, test, style or refactor
 # releases nothing, and publishes nothing. semantic-release's own commit ends
@@ -93,16 +103,13 @@ jobs:
 
       - name: Semantic Release
         id: semantic
-        # A release commits CHANGELOG.md and the version (@semantic-release/git), so HEAD moves.
+        # A release writes new_release_published=true and its version into $GITHUB_OUTPUT
+        # (@semantic-release/exec's successCmd, release.config.js). HEAD can't tell: a
+        # prerelease commits nothing.
         run: |
-          before=$(git rev-parse HEAD)
           npx semantic-release
-          if [[ "$(git rev-parse HEAD)" != "$before" ]]; then
-            echo "new_release_published=true" >> "$GITHUB_OUTPUT"
-            echo "version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')" >> "$GITHUB_OUTPUT"
-          else
-            echo "new_release_published=false" >> "$GITHUB_OUTPUT"
-          fi
+          grep -qx 'new_release_published=true' "$GITHUB_OUTPUT" \
+            || echo "new_release_published=false" >> "$GITHUB_OUTPUT"
         env:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
@@ -124,7 +131,8 @@ jobs:
     env:
       VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
-      # the release's tag, which carries the version in package.json and src/version.ts.
+      # the release's tag. On main, its release commit carries the version in package.json and
+      # src/version.ts; a prerelease's tag doesn't, since only main commits them.
       - name: Checkout the release's tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,6 +147,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --include=dev
+
+      # the same script that semantic-release ran (release.config.js), so the format lives in one
+      # place. A no-op on main's tag; on a prerelease's, it writes the prerelease's version.
+      - name: Write the release's version
+        run: scripts/write_version.sh "$VERSION"
 
       # 1.2.3 is published as latest, and 1.2.3-alpha.4 and 1.2.3-beta.5 as alpha and beta.
       - name: Dist-tag
