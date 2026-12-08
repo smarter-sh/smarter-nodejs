@@ -74,7 +74,7 @@ export interface SAMLLMClientSpec {
    */
   mcpClients?: string[] | null;
   /**
-   * LLMClient.spec.searchTerms[list]. Optional. The Plugins to add to the LLMClient. Plugins are a proprietary extensibility model for tool calling and are not the same as OpenAI plugins. See https://docs.smarter.sh/smarter-resources/smarter-llmtool.html for more information.
+   * LLMClient.spec.plugins[list]. Optional. The names of existing plugins (Plugin, ApiPlugin, SqlPlugin, WebsearchPlugin, ImageSearchPlugin, SkillPlugin) whose tools the LLMClient offers the LLM. Example: ['image_search']. Each must be a plugin that you own, or that is shared with you. Plugins are a proprietary extensibility model for tool calling and are not the same as OpenAI plugins. See https://docs.smarter.sh/smarter-resources/smarter-llmtool.html for more information.
    */
   plugins?: string[] | null;
   /**

@@ -66,7 +66,7 @@ export interface SAMPluginCommonMetadata {
  */
 export interface SAMSqlPluginSpec {
   /**
-   * SqlPlugin.spec.selector[obj]: the name of an existing SqlConnector to use for the SqlPlugin
+   * SqlPlugin.spec.connection[str]: the name of an existing SqlConnection to use for the SqlPlugin
    */
   connection: string;
   prompt: SAMPluginCommonSpecPrompt;
@@ -115,7 +115,7 @@ export interface SAMPluginCommonSpecSelector {
   [k: string]: unknown | undefined;
 }
 /**
- * SqlPlugin.spec.selector[obj]: the SqlData to use for the SqlPlugin
+ * SqlPlugin.spec.sqlData[obj]: the SqlData to use for the SqlPlugin
  */
 export interface SqlData {
   /**

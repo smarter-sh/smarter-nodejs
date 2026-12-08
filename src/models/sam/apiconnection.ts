@@ -60,7 +60,7 @@ export interface SAMApiConnectionSpec {
   [k: string]: unknown | undefined;
 }
 /**
- * ApiConnection.spec.selector[obj]: the selector logic to use for the ApiConnection
+ * ApiConnection.spec.connection[obj]: the connection settings of the ApiConnection
  */
 export interface ApiConnection {
   /**
