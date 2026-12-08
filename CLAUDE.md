@@ -44,7 +44,7 @@ This file holds only what applies to nearly every task.
 | `src/core/`      | Configuration, http transport, errors, logging, SSE, type aliases                              |
 | `src/resources/` | One module per resource family                                                                 |
 | `src/models/`    | Zod schemas and types; `sam/` is generated, `chat.ts`/`journal.ts`/`react.ts` mirror contracts |
-| `scripts/`       | Contract sync, SAM type generation, api reference generation                                   |
+| `scripts/`       | Contract sync, SAM type generation, api reference generation, the release's version writer     |
 | `test/`          | Unit tests, fixtures in `test/data/`, live tests in `test/live/`                               |
 | `doc/adr/`       | The SDK's architecture decision records                                                        |
 | `skills/`        | Agent Skills                                                                                   |
