@@ -67,7 +67,7 @@ export interface SAMPluginCommonMetadata {
 export interface SAMApiPluginSpec {
   apiData: ApiData;
   /**
-   * ApiPlugin.spec.selector[obj]: the name of an existing ApiConnection to use for the ApiPlugin
+   * ApiPlugin.spec.connection[str]: the name of an existing ApiConnection to use for the ApiPlugin
    */
   connection: string;
   prompt: SAMPluginCommonSpecPrompt;
@@ -75,7 +75,7 @@ export interface SAMApiPluginSpec {
   [k: string]: unknown | undefined;
 }
 /**
- * ApiPlugin.spec.selector[obj]: the ApiData to use for the ApiPlugin
+ * ApiPlugin.spec.apiData[obj]: the ApiData to use for the ApiPlugin
  */
 export interface ApiData {
   /**

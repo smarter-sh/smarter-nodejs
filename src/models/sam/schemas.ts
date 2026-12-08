@@ -263,7 +263,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
         properties: {
           connection: {
             $ref: "#/$defs/ApiConnection",
-            description: "ApiConnection.spec.selector[obj]: the selector logic to use for the ApiConnection",
+            description: "ApiConnection.spec.connection[obj]: the connection settings of the ApiConnection",
           },
         },
         required: ["connection"],
@@ -483,10 +483,11 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
         properties: {
           apiData: {
             $ref: "#/$defs/ApiData",
-            description: "ApiPlugin.spec.selector[obj]: the ApiData to use for the ApiPlugin",
+            description: "ApiPlugin.spec.apiData[obj]: the ApiData to use for the ApiPlugin",
           },
           connection: {
-            description: "ApiPlugin.spec.selector[obj]: the name of an existing ApiConnection to use for the ApiPlugin",
+            description:
+              "ApiPlugin.spec.connection[str]: the name of an existing ApiConnection to use for the ApiPlugin",
             type: "string",
           },
           prompt: {
@@ -1879,7 +1880,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             anyOf: [{ items: { type: "string" }, type: "array" }, { type: "null" }],
             default: null,
             description:
-              "LLMClient.spec.searchTerms[list]. Optional. The Plugins to add to the LLMClient. Plugins are a proprietary extensibility model for tool calling and are not the same as OpenAI plugins. See https://docs.smarter.sh/smarter-resources/smarter-llmtool.html for more information.",
+              "LLMClient.spec.plugins[list]. Optional. The names of existing plugins (Plugin, ApiPlugin, SqlPlugin, WebsearchPlugin, ImageSearchPlugin, SkillPlugin) whose tools the LLMClient offers the LLM. Example: ['image_search']. Each must be a plugin that you own, or that is shared with you. Plugins are a proprietary extensibility model for tool calling and are not the same as OpenAI plugins. See https://docs.smarter.sh/smarter-resources/smarter-llmtool.html for more information.",
           },
           vectorsearches: {
             anyOf: [{ items: { type: "string" }, type: "array" }, { type: "null" }],
@@ -4121,7 +4122,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
         properties: {
           provider: {
             $ref: "#/$defs/SAMProviderSpecProvider",
-            description: "Provider.spec.selector[obj]: the spec for the Provider",
+            description: "Provider.spec.provider[obj]: the spec for the Provider",
           },
         },
         required: ["provider"],
@@ -5215,7 +5216,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
         properties: {
           connection: {
             $ref: "#/$defs/Connection",
-            description: "SqlConnection.spec.selector[obj]: the selector logic to use for the SqlConnection",
+            description: "SqlConnection.spec.connection[obj]: the connection settings of the SqlConnection",
           },
         },
         required: ["connection"],
@@ -5435,7 +5436,8 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
         description: "Smarter API SqlData Connection Manifest SqlConnection.spec.",
         properties: {
           connection: {
-            description: "SqlPlugin.spec.selector[obj]: the name of an existing SqlConnector to use for the SqlPlugin",
+            description:
+              "SqlPlugin.spec.connection[str]: the name of an existing SqlConnection to use for the SqlPlugin",
             type: "string",
           },
           prompt: {
@@ -5448,7 +5450,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           },
           sqlData: {
             $ref: "#/$defs/SqlData",
-            description: "SqlPlugin.spec.selector[obj]: the SqlData to use for the SqlPlugin",
+            description: "SqlPlugin.spec.sqlData[obj]: the SqlData to use for the SqlPlugin",
           },
         },
         required: ["selector", "prompt", "connection", "sqlData"],

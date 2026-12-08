@@ -60,7 +60,7 @@ export interface SAMSqlConnectionSpec {
   [k: string]: unknown | undefined;
 }
 /**
- * SqlConnection.spec.selector[obj]: the selector logic to use for the SqlConnection
+ * SqlConnection.spec.connection[obj]: the connection settings of the SqlConnection
  */
 export interface Connection {
   /**
