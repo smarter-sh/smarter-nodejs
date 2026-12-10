@@ -190,8 +190,16 @@ jobs:
 
       # the same script that semantic-release ran (release.config.js), so the format lives in one
       # place. A no-op on main's tag; on a prerelease's, it writes the prerelease's version.
+      # A tag from before the script (December 2026, e.g. v1.1.1, republished) has none: a release
+      # tag from main already holds its version, and the import check below fails on any other.
       - name: Write the release's version
-        run: scripts/write_version.sh "$VERSION"
+        shell: bash
+        run: |
+          if [[ -f scripts/write_version.sh ]]; then
+            scripts/write_version.sh "$VERSION"
+          else
+            echo "v$VERSION has no scripts/write_version.sh: keeping the version that its release commit wrote"
+          fi
 
       # 1.2.3 is published as latest, and 1.2.3-alpha.4 and 1.2.3-beta.5 as alpha and beta.
       - name: Dist-tag
