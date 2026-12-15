@@ -119,6 +119,10 @@ export interface SAMAccountSpecConfig {
    * Account.spec.configuration.timezone[str]. The primary IANA timezone for the Account. Default: America/New_York.
    */
   timezone?: string;
+  /**
+   * Account.spec.configuration.useSharedResources[bool]. Optional. Whether this Account, and every one under it, may use what accounts outside its own subtree share. The Smarter account's resources, e.g. its Providers, are always shared. Omitted means yes.
+   */
+  useSharedResources?: boolean;
   [k: string]: unknown | undefined;
 }
 /**

@@ -136,6 +136,7 @@ export interface SAMBudgetSpecResource {
         | "StaticPlugin"
         | "WebsearchPlugin"
         | "ImageSearchPlugin"
+        | "SmarterAuthToken"
       )
     | null;
   /**

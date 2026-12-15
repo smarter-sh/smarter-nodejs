@@ -128,6 +128,12 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
               "Account.spec.configuration.timezone[str]. The primary IANA timezone for the Account. Default: America/New_York.",
             type: "string",
           },
+          useSharedResources: {
+            default: true,
+            description:
+              "Account.spec.configuration.useSharedResources[bool]. Optional. Whether this Account, and every one under it, may use what accounts outside its own subtree share. The Smarter account's resources, e.g. its Providers, are always shared. Omitted means yes.",
+            type: "boolean",
+          },
         },
         required: ["companyName"],
         title: "SAMAccountSpecConfig",
@@ -838,6 +844,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
                   "StaticPlugin",
                   "WebsearchPlugin",
                   "ImageSearchPlugin",
+                  "SmarterAuthToken",
                 ],
                 type: "string",
               },
@@ -1097,7 +1104,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           verificationStatus: {
             default: "Not Verified",
             description:
-              "CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its TLS certificate is issued. Read only.",
+              "CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its certificate issuer is ready. Read only.",
             type: "string",
           },
           verifiedAt: {
@@ -4391,6 +4398,18 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             description:
               "Proxy.spec.baseUrl[str]: the base URL of the provider's API, e.g. https://api.openai.com/v1/. Defaults to the Provider's base URL.",
           },
+          customDomain: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            default: null,
+            description:
+              "Proxy.spec.customDomain[str]: the name of a CustomDomain of the owner's account, e.g. llm_example_com, on which the Proxy is also served once the domain is verified, at https://<name>.<domain>/, e.g. https://openai.llm.example.com/, whose root is the provider's base URL. Several Proxies may share a domain. Leave it out to serve the Proxy only at /api/v1/proxy/<name>/.",
+          },
+          guardrails: {
+            anyOf: [{ items: { type: "string" }, type: "array" }, { type: "null" }],
+            default: null,
+            description:
+              "Proxy.spec.guardrails[list]. Optional. The names of the Guardrails that screen the requests that the Proxy relays, and the provider's answers. Example: ['pii_redaction_input']. Each must be a Guardrail that you own, or that is shared with you, such as Smarter's built-in guardrails. Input guardrails run on the caller's latest message before it is sent to the provider: a block is refused, in the provider API's own error format, and never reaches the provider. Output guardrails run on the answer before it is returned, streamed or not: a streamed answer is then read whole before any of it is returned. Only the conversation APIs are screened: chat/completions, completions, responses, messages and Gemini's generateContent.",
+          },
           headers: {
             additionalProperties: { type: "string" },
             description:
@@ -4400,6 +4419,12 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           isActive: {
             default: true,
             description: "Proxy.spec.isActive[bool]: inactive Proxy refuse every request.",
+            type: "boolean",
+          },
+          journalBodies: {
+            default: true,
+            description:
+              "Proxy.spec.journalBodies[bool]: whether the journal entry of each forwarded request keeps the request's and the response's bodies, i.e. the prompts and the completions, with their credentials redacted. Set it to false to keep only the method, path, status and token usage.",
             type: "boolean",
           },
           provider: {
@@ -4483,7 +4508,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             anyOf: [{ type: "string" }, { type: "null" }],
             default: null,
             description:
-              "Proxy.status.url: The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK. Read only.",
+              "Proxy.status.url: The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK: https://<name>.<domain>/ once spec.customDomain is verified, else /api/v1/proxy/<name>/ on the platform. Read only.",
           },
           username: {
             description: "Proxy.status.username: The Smarter user who created this Proxy. Read only.",
@@ -5101,17 +5126,19 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           sslCa: {
             anyOf: [{ type: "string" }, { type: "null" }],
             default: null,
-            description: "The Certificate Authority (CA) certificate for verifying the server.",
+            description:
+              "The Certificate Authority (CA) certificate that verifies the server: PEM content, beginning with -----BEGIN, never a file path. Without it, the server is verified against the system's CAs.",
           },
           sslCert: {
             anyOf: [{ type: "string" }, { type: "null" }],
             default: null,
-            description: "The SSL certificate for the connection, if required.",
+            description:
+              "The client's SSL certificate, if the server requires one: PEM content, beginning with -----BEGIN, never a file path.",
           },
           sslKey: {
             anyOf: [{ type: "string" }, { type: "null" }],
             default: null,
-            description: "The SSL key for the connection, if required.",
+            description: "The client certificate's key: PEM content, beginning with -----BEGIN, never a file path.",
           },
           timeout: {
             default: 30,
