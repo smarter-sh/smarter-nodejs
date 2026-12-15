@@ -114,7 +114,7 @@ export interface SAMCustomDomainStatus {
    */
   verificationMessage?: string | null;
   /**
-   * CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its TLS certificate is issued. Read only.
+   * CustomDomain.status.verificationStatus: Not Verified, Verifying, Verified or Failed. The domain is Verified when its NS records are delegated to its hosted zone, and its certificate issuer is ready. Read only.
    */
   verificationStatus?: string;
   /**

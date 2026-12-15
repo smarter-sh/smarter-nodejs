@@ -70,6 +70,14 @@ export interface SAMProxySpec {
    */
   baseUrl?: string | null;
   /**
+   * Proxy.spec.customDomain[str]: the name of a CustomDomain of the owner's account, e.g. llm_example_com, on which the Proxy is also served once the domain is verified, at https://<name>.<domain>/, e.g. https://openai.llm.example.com/, whose root is the provider's base URL. Several Proxies may share a domain. Leave it out to serve the Proxy only at /api/v1/proxy/<name>/.
+   */
+  customDomain?: string | null;
+  /**
+   * Proxy.spec.guardrails[list]. Optional. The names of the Guardrails that screen the requests that the Proxy relays, and the provider's answers. Example: ['pii_redaction_input']. Each must be a Guardrail that you own, or that is shared with you, such as Smarter's built-in guardrails. Input guardrails run on the caller's latest message before it is sent to the provider: a block is refused, in the provider API's own error format, and never reaches the provider. Output guardrails run on the answer before it is returned, streamed or not: a streamed answer is then read whole before any of it is returned. Only the conversation APIs are screened: chat/completions, completions, responses, messages and Gemini's generateContent.
+   */
+  guardrails?: string[] | null;
+  /**
    * Proxy.spec.headers[dict]: other HTTP headers that are added to every request, e.g. anthropic-version. They replace the caller's headers of the same name.
    */
   headers?: {
@@ -79,6 +87,10 @@ export interface SAMProxySpec {
    * Proxy.spec.isActive[bool]: inactive Proxy refuse every request.
    */
   isActive?: boolean;
+  /**
+   * Proxy.spec.journalBodies[bool]: whether the journal entry of each forwarded request keeps the request's and the response's bodies, i.e. the prompts and the completions, with their credentials redacted. Set it to false to keep only the method, path, status and token usage.
+   */
+  journalBodies?: boolean;
   /**
    * Proxy.spec.provider[str]: the name of the Provider whose API the Proxy forwards to, e.g. openai. It must belong to, or be shared with, the manifest's owner.
    */
@@ -138,7 +150,7 @@ export interface SAMProxyStatus {
    */
   upstreamUrl?: string | null;
   /**
-   * Proxy.status.url: The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK. Read only.
+   * Proxy.status.url: The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK: https://<name>.<domain>/ once spec.customDomain is verified, else /api/v1/proxy/<name>/ on the platform. Read only.
    */
   url?: string | null;
   /**
