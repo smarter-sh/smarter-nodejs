@@ -91,7 +91,7 @@ export interface SAMGuardrailSpecConfig {
     | "formatting"
     | "custom";
   /**
-   * Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment'].
+   * Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment', 'nested_encoding'].
    */
   detectors?: string[] | null;
   /**
@@ -127,6 +127,10 @@ export interface SAMGuardrailSpecConfig {
    */
   model?: string | null;
   /**
+   * Guardrail.spec.config.normalize[bool]: whether the regex, keyword and detector strategies also match the text as it reads with invisible characters removed, look-alike letters folded, and HTML entities, percent-encoding and base64 decoded. Defaults to true.
+   */
+  normalize?: boolean;
+  /**
    * Guardrail.spec.config.pattern[str]: the regex strategy's regular expression.
    */
   pattern?: string | null;
@@ -151,9 +155,9 @@ export interface SAMGuardrailSpecConfig {
    */
   severity?: number;
   /**
-   * Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'both'].
+   * Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'tool', 'both', 'all', 'definition', 'arguments'].
    */
-  stage: "input" | "output" | "both";
+  stage: "input" | "output" | "tool" | "both" | "all" | "definition" | "arguments";
   /**
    * Guardrail.spec.config.strategy[str]: how the guardrail detects. One of: ['regex', 'keyword', 'detector', 'semantic', 'moderation', 'llm_judge'].
    */

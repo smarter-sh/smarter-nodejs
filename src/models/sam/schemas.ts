@@ -1261,7 +1261,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           detectors: {
             anyOf: [{ items: { type: "string" }, type: "array" }, { type: "null" }],
             description:
-              "Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment'].",
+              "Guardrail.spec.config.detectors[list]: the detector strategy's detectors. Any of: ['credit_card', 'us_ssn', 'email', 'phone_number', 'ip_address', 'iban', 'aws_access_key', 'private_key', 'api_key', 'jwt', 'password_assignment', 'nested_encoding'].",
           },
           failClosed: {
             default: false,
@@ -1308,6 +1308,12 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             description:
               "Guardrail.spec.config.model[str]: the model of the semantic, moderation and llm_judge strategies.",
           },
+          normalize: {
+            default: true,
+            description:
+              "Guardrail.spec.config.normalize[bool]: whether the regex, keyword and detector strategies also match the text as it reads with invisible characters removed, look-alike letters folded, and HTML entities, percent-encoding and base64 decoded. Defaults to true.",
+            type: "boolean",
+          },
           pattern: {
             anyOf: [{ type: "string" }, { type: "null" }],
             default: null,
@@ -1345,8 +1351,8 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           },
           stage: {
             description:
-              "Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'both'].",
-            enum: ["input", "output", "both"],
+              "Guardrail.spec.config.stage[str]: when the guardrail runs. One of: ['input', 'output', 'tool', 'both', 'all', 'definition', 'arguments'].",
+            enum: ["input", "output", "tool", "both", "all", "definition", "arguments"],
             type: "string",
           },
           strategy: {
@@ -3325,6 +3331,32 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
         title: "SAMMCPClientMetadata",
         type: "object",
       },
+      SAMMCPClientOAuthConfig: {
+        description:
+          "Smarter API MCPClient Manifest MCPClient.spec.config.oauth: how Smarter authorizes an oauth2 MCPClient.\n\nThe console's Authorize action runs the MCP authorization specification's flow: OAuth 2.1 with PKCE, the\nserver's protected resource metadata (RFC 9728) and its authorization server's metadata (RFC 8414), and tokens\nbound to the server (RFC 8707). Smarter registers itself as a client (RFC 7591) unless ``clientId`` is set. See\n:mod:`smarter.apps.mcpclient.oauth`.",
+        properties: {
+          clientId: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            default: null,
+            description:
+              "MCPClient.spec.config.oauth.clientId[str]: the client id that the authorization server issued to Smarter, for a server without Dynamic Client Registration. By default, Smarter registers itself.",
+          },
+          clientSecret: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            default: null,
+            description:
+              "MCPClient.spec.config.oauth.clientSecret[str]: the name of the Smarter Secret that holds clientId's client secret, if it has one.",
+          },
+          scope: {
+            anyOf: [{ type: "string" }, { type: "null" }],
+            default: null,
+            description:
+              "MCPClient.spec.config.oauth.scope[str]: the scopes to request, separated by spaces. By default, those that the MCP server asks for.",
+          },
+        },
+        title: "SAMMCPClientOAuthConfig",
+        type: "object",
+      },
       SAMMCPClientSpec: {
         description: "Smarter API MCPClient Manifest MCPClient.spec.",
         properties: {
@@ -3358,7 +3390,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           authType: {
             default: "none",
             description:
-              "MCPClient.spec.config.authType[str]: how to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token, obtained elsewhere, as a bearer token.",
+              "MCPClient.spec.config.authType[str]: how to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token as a bearer token: one that Smarter obtains and refreshes when the owner authorizes the MCPClient in the console, or one that the credentials Secret holds.",
             enum: ["none", "api_key", "bearer_token", "oauth2"],
             type: "string",
           },
@@ -3369,6 +3401,12 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             maximum: 86400,
             minimum: 0,
             type: "integer",
+          },
+          confirmDestructive: {
+            default: true,
+            description:
+              "MCPClient.spec.config.confirmDestructive[bool]: also ask the user before each call of a tool that the server doesn't mark read-only (readOnlyHint), or marks destructive (destructiveHint). The hints come from the server, so they can only add tools to requireConfirmation, never remove one.",
+            type: "boolean",
           },
           credentials: {
             anyOf: [{ type: "string" }, { type: "null" }],
@@ -3396,12 +3434,29 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             description: "MCPClient.spec.config.isActive[bool]: whether LLMClients use this MCPClient.",
             type: "boolean",
           },
+          oauth: {
+            anyOf: [{ $ref: "#/$defs/SAMMCPClientOAuthConfig" }, { type: "null" }],
+            default: null,
+            description:
+              "MCPClient.spec.config.oauth[object]: for authType oauth2, how Smarter authorizes the MCPClient when its owner chooses Authorize in the console. Optional: without it, Smarter registers itself and requests the scopes that the server asks for.",
+          },
+          pinTools: {
+            default: true,
+            description:
+              "MCPClient.spec.config.pinTools[bool]: offer the LLM a tool, and the server's instructions, only in a definition that was approved. The first definitions that Smarter reads are approved on sight; a tool whose description, schema or hints change later, or a new tool, waits for the owner's approval.",
+            type: "boolean",
+          },
           priority: {
             default: 100,
             description:
               "MCPClient.spec.config.priority[int]: the order in which an LLMClient's MCPClients are offered to the LLM. Lower runs first.",
             minimum: 0,
             type: "integer",
+          },
+          requireConfirmation: {
+            anyOf: [{ items: { type: "string" }, type: "array" }, { type: "null" }],
+            description:
+              "MCPClient.spec.config.requireConfirmation[list]: glob patterns of the tool names that run only after the user allows each call, e.g. create_* . Smarter pauses the prompt and asks; a denied call never runs.",
           },
           timeout: {
             default: 30,
@@ -3537,7 +3592,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
       OrchestrationStrategy: {
         description:
           "Coordination pattern the Orchestrator applies across its member LLMClients.\n\nValues must stay aligned with\nsmarter.apps.orchestrator.models.OrchestrationStrategy.",
-        enum: ["sequential", "parallel", "supervisor", "router", "voting", "debate"],
+        enum: ["sequential", "parallel", "supervisor", "router", "semantic_router", "voting", "debate"],
         title: "OrchestrationStrategy",
         type: "string",
       },
@@ -3570,7 +3625,8 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           },
           config: {
             additionalProperties: true,
-            description: "Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist).",
+            description:
+              "Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist). In the semantic_router strategy, it is also the LLMClient's route: utterances, a list of example prompts that it answers; threshold, the similarity to one of them that an objective must reach, from 0 to 1, 0.3 by default; and fallback, true for the one LLMClient that answers the objectives that match no route.",
             type: "object",
           },
           executionOrder: {
@@ -3657,7 +3713,7 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
             $ref: "#/$defs/OrchestrationStrategy",
             default: "sequential",
             description:
-              "How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, voting or debate. Supervisor needs a harness with role planner, router one with role router, and voting and debate at least two harnesses.",
+              "How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, semantic_router, voting or debate. Supervisor needs a harness with role planner, router one with role router, semantic_router example prompts in each harness's config, and voting and debate at least two harnesses.",
           },
         },
         required: ["harnesses"],
@@ -4983,6 +5039,13 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
       SAMSmarterAuthTokenSpecConfig: {
         description: "Smarter API SmarterAuthToken Manifest SmarterAuthToken.spec.config.",
         properties: {
+          allowedNetworks: {
+            description:
+              "SmarterAuthToken.spec.configuration.allowedNetworks[list]. Optional. The networks, as CIDR ranges such as 203.0.113.0/24 or 2001:db8::/32, that the key may be used from. A request from any other address is refused with 403. Empty for anywhere.",
+            examples: [["203.0.113.0/24", "2001:db8::/32"]],
+            items: { type: "string" },
+            type: "array",
+          },
           isActive: {
             default: false,
             description:

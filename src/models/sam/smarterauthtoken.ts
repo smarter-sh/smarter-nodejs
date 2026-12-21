@@ -64,6 +64,10 @@ export interface SAMSmarterAuthTokenSpec {
  */
 export interface SAMSmarterAuthTokenSpecConfig {
   /**
+   * SmarterAuthToken.spec.configuration.allowedNetworks[list]. Optional. The networks, as CIDR ranges such as 203.0.113.0/24 or 2001:db8::/32, that the key may be used from. A request from any other address is refused with 403. Empty for anywhere.
+   */
+  allowedNetworks?: string[];
+  /**
    * SmarterAuthToken.spec.configuration.isActive[bool]. Required. Whether the SmarterAuthToken is activated.
    */
   isActive?: boolean;
