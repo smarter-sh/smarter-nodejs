@@ -472,6 +472,8 @@ export const PromptChatApiPromptResult = z.looseObject({
   plugins: z.array(z.string()).default([]),
   /** The functions that the LLM could call. */
   tools: z.array(z.string()).default([]),
+  /** The conversation, after this prompt, as the request body that Smarter sends to the LLM provider. In the web console's workbench only. */
+  smarter_provider_request: z.lazy(() => PromptChatApiProviderRequest).nullish(),
 });
 export type PromptChatApiPromptResult = z.infer<typeof PromptChatApiPromptResult>;
 
@@ -527,7 +529,7 @@ export function withPromptText(response: PromptChatApiPromptResponse): PromptRes
 }
 
 // ------------------------------------------------------------------------------
-// the provider request api
+// the request that Smarter sends to the LLM provider
 // ------------------------------------------------------------------------------
 
 /**
@@ -537,8 +539,8 @@ export function withPromptText(response: PromptChatApiPromptResponse): PromptRes
  * content: no `smarter` or `smarter_error` messages, no `smarter_*` fields, no api url or key. It can
  * be sent with curl, or to the Prompt Passthrough api. Its messages are the whole conversation,
  * including the latest answer, so that the next user message can be added. Its model, temperature,
- * token limit and tools are those of the session's latest prompt, or the LLMClient's, before its
- * first prompt. Fields without a value are left out.
+ * token limit and tools are the latest prompt's. A prompt's result includes it, as
+ * `smarter_provider_request`, in the web console's workbench only. Fields without a value are left out.
  */
 export const PromptChatApiProviderRequest = z.looseObject({
   /** The LLM's model, e.g. gpt-4o-mini. */
@@ -555,12 +557,6 @@ export const PromptChatApiProviderRequest = z.looseObject({
   reasoning_effort: z.string().nullish(),
 });
 export type PromptChatApiProviderRequest = z.infer<typeof PromptChatApiProviderRequest>;
-
-/** The provider request api's response. */
-export const PromptChatApiProviderRequestResponse = PromptChatApiEnvelope.extend({
-  data: PromptChatApiProviderRequest,
-});
-export type PromptChatApiProviderRequestResponse = z.infer<typeof PromptChatApiProviderRequestResponse>;
 
 // ------------------------------------------------------------------------------
 // the prompt's Server-Sent Events

@@ -71,9 +71,15 @@ describe("chat and journal contracts", () => {
   it("the platform's example of every version 2 model parses", () => {
     const examples = contract("chat-contract.example") as Record<string, unknown>;
     const models = mirrored(chat);
+    // the models that the platform has removed, which the SDK no longer mirrors. The next contract sync
+    // removes them from the examples, and this test then fails until they are removed from this set.
+    const removed = new Set(["PromptChatApiProviderRequestResponse"]);
+    for (const name of removed) {
+      expect(examples, `${name} is gone from the platform's examples: remove it from removed.`).toHaveProperty(name);
+    }
     let parsed = 0;
     for (const [name, example] of Object.entries(examples)) {
-      if (name.endsWith("V1")) continue;
+      if (name.endsWith("V1") || removed.has(name)) continue;
       const model = models.get(name);
       expect(model, name).toBeDefined();
       model?.parse(example);
@@ -89,6 +95,10 @@ describe("OpenAPI contract", () => {
    * chat api, and the reads of one related row of an LLMClient, or of one model of a Provider, whose
    * lists it reads instead. And the cli's documents command, which lists, adds or removes the
    * documents of a Vectorstore: the SDK doesn't cover it yet. The same as the Python SDK's.
+   *
+   * `llmclient_provider_request` is the provider-request route, which the platform has removed: a
+   * prompt's result now carries the request, as `smarter_provider_request`. The next contract sync
+   * removes it from the document, and this test then fails until it is removed from this set.
    */
   const NOT_CALLED = new Set([
     "documents",
@@ -99,6 +109,7 @@ describe("OpenAPI contract", () => {
     "llmclient_customdomain_retrieve",
     "llmclient_extension_retrieve",
     "provider_model",
+    "llmclient_provider_request",
   ]);
 
   const document = contract("openapi") as OpenApi;
@@ -225,7 +236,6 @@ describe("OpenAPI contract", () => {
       () => client.journal.list({ page: 2, search: "apply" }),
       () => client.journal.retrieve("0".repeat(64)),
       () => client.llmClients.config(12),
-      () => client.llmClients.providerRequest("rMTAwMDAxMgx", { sessionKey: "0".repeat(64) }),
       () => client.llmClients.prompt("rMTAwMDAxMgx", "Hello"),
       () => client.llmClients.stream(12, "Hello").untilDone(),
     ];
@@ -257,8 +267,8 @@ describe("OpenAPI contract", () => {
     llmclient_plugins: ["/llm-clients/{id}/plugins/", "get"],
     llmclient_extensions: ["/llm-clients/{id}/extensions", "get"],
     config: ["/llm-clients/{id}/config/", "post"],
-    provider_request: ["/llm-clients/{id}/provider-request/", "post"],
     prompt: ["/llm-clients/{id}/prompt/", "post"],
+    prompt_workbench: ["/llm-clients/{id}/prompt/", "post"],
     guardrails: ["/guardrails/", "get"],
     guardrail_eval: ["/guardrails/{id}/evaluate/", "post"],
     guardrail_events: ["/guardrails/{id}/events/", "get"],
