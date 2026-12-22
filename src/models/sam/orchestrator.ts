@@ -9,9 +9,10 @@
  */
 export type HarnessRole = "planner" | "executor" | "critic" | "router" | "summarizer" | "tool_caller";
 /**
- * How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, voting or debate. Supervisor needs a harness with role planner, router one with role router, and voting and debate at least two harnesses.
+ * How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, semantic_router, voting or debate. Supervisor needs a harness with role planner, router one with role router, semantic_router example prompts in each harness's config, and voting and debate at least two harnesses.
  */
-export type OrchestrationStrategy = "sequential" | "parallel" | "supervisor" | "router" | "voting" | "debate";
+export type OrchestrationStrategy =
+  "sequential" | "parallel" | "supervisor" | "router" | "semantic_router" | "voting" | "debate";
 
 /**
  * Smarter API Manifest - Orchestrator.
@@ -104,7 +105,7 @@ export interface SAMOrchestratorHarnessConfig {
    */
   accountNumber?: string | null;
   /**
-   * Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist).
+   * Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist). In the semantic_router strategy, it is also the LLMClient's route: utterances, a list of example prompts that it answers; threshold, the similarity to one of them that an objective must reach, from 0 to 1, 0.3 by default; and fallback, true for the one LLMClient that answers the objectives that match no route.
    */
   config?: {
     [k: string]: unknown | undefined;
