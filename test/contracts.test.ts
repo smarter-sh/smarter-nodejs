@@ -71,15 +71,9 @@ describe("chat and journal contracts", () => {
   it("the platform's example of every version 2 model parses", () => {
     const examples = contract("chat-contract.example") as Record<string, unknown>;
     const models = mirrored(chat);
-    // the models that the platform has removed, which the SDK no longer mirrors. The next contract sync
-    // removes them from the examples, and this test then fails until they are removed from this set.
-    const removed = new Set(["PromptChatApiProviderRequestResponse"]);
-    for (const name of removed) {
-      expect(examples, `${name} is gone from the platform's examples: remove it from removed.`).toHaveProperty(name);
-    }
     let parsed = 0;
     for (const [name, example] of Object.entries(examples)) {
-      if (name.endsWith("V1") || removed.has(name)) continue;
+      if (name.endsWith("V1")) continue;
       const model = models.get(name);
       expect(model, name).toBeDefined();
       model?.parse(example);
@@ -96,9 +90,9 @@ describe("OpenAPI contract", () => {
    * lists it reads instead. And the cli's documents command, which lists, adds or removes the
    * documents of a Vectorstore: the SDK doesn't cover it yet. The same as the Python SDK's.
    *
-   * `llmclient_provider_request` is the provider-request route, which the platform has removed: a
-   * prompt's result now carries the request, as `smarter_provider_request`. The next contract sync
-   * removes it from the document, and this test then fails until it is removed from this set.
+   * Nor does it cover App Builder's api and the cli's app commands, a chat's attachments, feedback and
+   * transcription, and an MCPClient's pinned definitions yet. `src/models/chat.ts` has the models of the
+   * chat's three.
    */
   const NOT_CALLED = new Set([
     "documents",
@@ -109,7 +103,25 @@ describe("OpenAPI contract", () => {
     "llmclient_customdomain_retrieve",
     "llmclient_extension_retrieve",
     "provider_model",
-    "llmclient_provider_request",
+    "llmclient_attachments",
+    "llmclient_feedback",
+    "llmclient_transcription",
+    "mcpclient_pins",
+    "mcpclient_pin_decision",
+    "appbuilder_connect",
+    "appbuilder_disconnect",
+    "appbuilder_next",
+    "appbuilder_result",
+    "appbuilder_sync",
+    "appbuilder_project_apply",
+    "appbuilder_project_cancel_team",
+    "appbuilder_project_create",
+    "appbuilder_project_events",
+    "appbuilder_project_file",
+    "appbuilder_project_list",
+    "appbuilder_project_rename",
+    "appbuilder_project_retrieve",
+    "appbuilder_project_save_secret",
   ]);
 
   const document = contract("openapi") as OpenApi;

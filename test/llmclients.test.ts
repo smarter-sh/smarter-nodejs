@@ -4,6 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   BadRequestError,
+  PromptChatApiAnthropicRequest,
+  PromptChatApiPromptResult,
   ResourceNotFoundError,
   SmarterError,
   SmarterPromptError,
@@ -116,6 +118,23 @@ describe("LLMClients", () => {
       "tool",
       "assistant",
     ]);
+  });
+
+  it("reads a prompt's provider request in the api that it is in: OpenAI's, or Anthropic's", () => {
+    const messages = [{ role: "user", content: "hi" }];
+    const result = (request: object) =>
+      PromptChatApiPromptResult.parse({ status: 200, smarter_provider_request: request }).smarter_provider_request;
+    // a tool message is valid in OpenAI's api only.
+    const openAi = {
+      model: "gpt-4o-mini",
+      messages: [...messages, { role: "tool", content: "16", tool_call_id: "a" }],
+    };
+    expect(result(openAi)).toEqual(openAi);
+    const anthropic = { model: "claude-opus-5-5", messages, max_tokens: 10, system: "Be brief." };
+    expect(result(anthropic)).toEqual(anthropic);
+    // Anthropic's request fails without max_tokens, which only its api has.
+    expect(PromptChatApiAnthropicRequest.safeParse(openAi).success).toBe(false);
+    expect(PromptChatApiAnthropicRequest.safeParse(anthropic).success).toBe(true);
   });
 
   it("prompt() outside the workbench has no provider request", async () => {

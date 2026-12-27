@@ -13,7 +13,7 @@ SMARTER="${1:-../smarter}"
 WORK=$(mktemp -d .doccheck-XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 
-python3 - "$SMARTER/docs/source/smarter-framework" "$WORK" <<'PY'
+python3 - "$SMARTER/docs/source/smarter-framework/smarter-sdks" "$WORK" <<'PY'
 import glob, os, re, sys
 docs, work = sys.argv[1], sys.argv[2]
 files = [os.path.join(docs, "smarter-nodejs.rst")] + sorted(glob.glob(os.path.join(docs, "smarter-nodejs", "*.rst")))

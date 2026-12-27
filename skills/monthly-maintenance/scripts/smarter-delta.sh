@@ -61,7 +61,7 @@ AREAS=(
   "ADRs|doc/adr/|docs/source/adr/"
   "Skills|skills/ (the adapted copies)|skills/"
   "Lint standard|.pre-commit-config.yaml, eslint.config.js, .prettierrc.json|.pre-commit-config.yaml smarter/react/eslint.config.js smarter/react/.prettierrc.json codespell.txt"
-  "The SDK's own docs pages|regenerate the reference if they were edited by hand|docs/source/smarter-framework/smarter-nodejs.rst docs/source/smarter-framework/smarter-nodejs/ docs/source/smarter-framework/apis-and-sdks.rst"
+  "The SDK's own docs pages|regenerate the reference if they were edited by hand|docs/source/smarter-framework/smarter-sdks/smarter-nodejs.rst docs/source/smarter-framework/smarter-sdks/smarter-nodejs/ docs/source/smarter-framework/smarter-sdks.rst"
 )
 
 for area in "${AREAS[@]}"; do

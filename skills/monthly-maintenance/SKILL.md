@@ -107,7 +107,7 @@ skills/smarter-sphinx-docs/scripts/check-sdk-pages.sh
 ```
 
 Regenerate the api reference whenever a doc comment changed, and update the
-SDK's guide pages in `../smarter/docs/source/smarter-framework/smarter-nodejs/`
+SDK's guide pages in `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs/`
 for any user-visible change (`smarter-sphinx-docs`).
 
 ### 4. Test

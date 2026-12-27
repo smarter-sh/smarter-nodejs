@@ -1,31 +1,31 @@
 /**
- * The SAM type of the `MCPClient` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of an MCPClient: a connection to a remote MCP server, whose tools an LLM can call.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [MCPClient](https://docs.smarter.sh/smarter-resources/smarter-mcpclient.html) in the Smarter documentation.
  */
 
 /**
- * Smarter API Manifest - MCPClient.
+ * The manifest of an MCPClient: a connection to a remote MCP server, whose tools an LLM can call.
  */
 export interface SAMMCPClient {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMMCPClientMetadata;
   spec: SAMMCPClientSpec;
   /**
-   * MCPClient.status[obj]: Optional, Read-only. Stateful status information about the MCPClient.
+   * What Smarter reports about the MCPClient. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMMCPClientStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * MCPClient.metadata[obj]: Required, the MCPClient metadata.
+ * The name, description, version, tags and annotations of the MCPClient.
  */
 export interface SAMMCPClientMetadata {
   /**
@@ -35,160 +35,224 @@ export interface SAMMCPClientMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * MCPClient.spec[obj]: Required, the MCPClient specification.
+ * The settings of the MCPClient.
  */
 export interface SAMMCPClientSpec {
   config: SAMMCPClientSpecConfig;
+  /**
+   * Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+   */
+  sharing?: ("private" | "shared") | null;
   [k: string]: unknown | undefined;
 }
 /**
- * MCPClient.spec.config[object]. The configuration for the MCPClient.
+ * The address of the MCP server, the credential for it, and which of its tools are offered to the LLM.
  */
 export interface SAMMCPClientSpecConfig {
   /**
-   * MCPClient.spec.config.allowedResources[list]: glob patterns of the resource URIs that the LLM may read, e.g. docs://example.com/* . Empty means none.
+   * Glob patterns of the resource URIs that the LLM may read, e.g. docs://example.com/* . Empty means none.
    */
   allowedResources?: string[] | null;
   /**
-   * MCPClient.spec.config.allowedTools[list]: glob patterns of the tool names to offer the LLM, e.g. search_* . Empty means all of the tools that the server advertises.
+   * Glob patterns of the tool names to offer the LLM, e.g. search_* . Empty means all of the tools that the server advertises.
    */
   allowedTools?: string[] | null;
   /**
-   * MCPClient.spec.config.apiKeyHeader[str]: the HTTP header that carries an api_key credential.
+   * The HTTP header that carries the API key. Only with an api_key credential.
    */
   apiKeyHeader?: string | null;
   /**
-   * MCPClient.spec.config.authType[str]: how to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token, obtained elsewhere, as a bearer token.
+   * How to authenticate with the MCP server. One of: ['none', 'api_key', 'bearer_token', 'oauth2']. oauth2 sends an OAuth access token as a bearer token: one that Smarter obtains and refreshes when the owner authorizes the MCPClient in the console, or one that the credentials Secret holds.
    */
   authType?: "none" | "api_key" | "bearer_token" | "oauth2";
   /**
-   * MCPClient.spec.config.cacheTtl[int]: seconds to cache the MCP server's tools, instructions and capabilities, and the results of its read-only tools and resource reads. 0 disables caching.
+   * Seconds to cache the MCP server's tools, instructions and capabilities, and the results of its read-only tools and resource reads. 0 disables caching.
    */
   cacheTtl?: number;
   /**
-   * MCPClient.spec.config.credentials[str]: the name of the Smarter Secret containing the credential. Required unless authType is none.
+   * Also ask the user before each call of a tool that the server doesn't mark read-only (readOnlyHint), or marks destructive (destructiveHint). The hints come from the server, so they can only add tools to requireConfirmation, never remove one.
+   */
+  confirmDestructive?: boolean;
+  /**
+   * The name of the Smarter Secret containing the credential. Required unless authType is none.
    */
   credentials?: string | null;
   /**
-   * MCPClient.spec.config.endpointUrl[str]: the https URL of the MCP server's endpoint.
+   * The https URL of the MCP server's endpoint.
    */
   endpointUrl: string;
   /**
-   * MCPClient.spec.config.headers[dict]: optional, non-secret HTTP headers to send to the MCP server. Credentials belong in a Smarter Secret, via credentials.
+   * Additional HTTP headers to send to the MCP server. They are not encrypted, so a credential belongs in a Secret, which credentials names.
    */
   headers?: {
     [k: string]: string | undefined;
   } | null;
   /**
-   * MCPClient.spec.config.includeInstructions[bool]: add the MCP server's instructions to the system prompt.
+   * Whether to add the MCP server's own instructions to the system prompt.
    */
   includeInstructions?: boolean;
   /**
-   * MCPClient.spec.config.isActive[bool]: whether LLMClients use this MCPClient.
+   * Whether the tools of the MCP server are offered to LLMClients.
    */
   isActive?: boolean;
   /**
-   * MCPClient.spec.config.priority[int]: the order in which an LLMClient's MCPClients are offered to the LLM. Lower runs first.
+   * For authType oauth2, how Smarter authorizes the MCPClient when its owner chooses Authorize in the console. Optional: without it, Smarter registers itself and requests the scopes that the server asks for.
+   */
+  oauth?: SAMMCPClientOAuthConfig | null;
+  /**
+   * Offer the LLM a tool, and the server's instructions, only in a definition that was approved. The first definitions that Smarter reads are approved on sight; a tool whose description, schema or hints change later, or a new tool, waits for the owner's approval.
+   */
+  pinTools?: boolean;
+  /**
+   * The position of the MCPClient in the order in which an LLMClient's MCPClients are offered to the LLM. Lower numbers come first.
    */
   priority?: number;
   /**
-   * MCPClient.spec.config.timeout[int]: seconds to wait for the MCP server to connect and respond.
+   * Glob patterns of the tool names whose every call waits for an approver of the LLMClient's account, e.g. delete_* . The prompt waits until an approver allows or denies the call in the web console, or the request expires; a denied call never runs. The LLMClient's spec.config.approval says who the approvers are.
+   */
+  requireApproval?: string[] | null;
+  /**
+   * Glob patterns of the tool names that run only after the user allows each call, e.g. create_* . Smarter pauses the prompt and asks; a denied call never runs.
+   */
+  requireConfirmation?: string[] | null;
+  /**
+   * Tell the MCP server who the chat's signed-in user is, with the X-Smarter-User-ID header of each tool call and resource read. The server's tools are then offered to the LLM only in authenticated sessions. Turn it on only for a server that you trust with your users' ids.
+   */
+  sendUserId?: boolean;
+  /**
+   * The number of seconds to wait for the MCP server to connect and respond.
    */
   timeout?: number;
   /**
-   * MCPClient.spec.config.transport[str]: the MCP transport. One of: ['http', 'sse']. http is Streamable HTTP, and sse is the legacy HTTP+SSE transport.
+   * The MCP transport. One of: ['http', 'sse']. http is Streamable HTTP, and sse is the legacy HTTP+SSE transport.
    */
   transport?: "http" | "sse";
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API MCPClient Manifest - Status class.
+ * The OAuth settings with which Smarter obtains access to an MCP server.
+ *
+ * The console's Authorize action runs the MCP authorization specification's flow: OAuth 2.1 with PKCE, the
+ * server's protected resource metadata (RFC 9728) and its authorization server's metadata (RFC 8414), and tokens
+ * bound to the server (RFC 8707). Smarter registers itself as a client (RFC 7591) unless `clientId` is set. See
+ * `oauth`.
+ */
+export interface SAMMCPClientOAuthConfig {
+  /**
+   * The client id that the authorization server issued to Smarter, for a server without Dynamic Client Registration. By default, Smarter registers itself.
+   */
+  clientId?: string | null;
+  /**
+   * The name of the Smarter Secret that holds clientId's client secret, if it has one.
+   */
+  clientSecret?: string | null;
+  /**
+   * The scopes to request, separated by spaces. By default, those that the MCP server asks for.
+   */
+  scope?: string | null;
+  [k: string]: unknown | undefined;
+}
+/**
+ * The owner of an MCPClient, and the result of its last connection to the MCP server.
  *
  * Read only. Besides ownership, it reports the result of the last connection to the MCP server.
  */
 export interface SAMMCPClientStatus {
   /**
-   * MCPClient.status.account_number: The account owner of this MCPClient. Read only.
+   * The account number of the MCPClient's owner. Read only.
    */
   accountNumber: string;
   /**
-   * MCPClient.status.connectionStatus: the result of the last connection to the MCP server: unconfigured, connected, disconnected or error. Read only.
+   * The result of the last connection to the MCP server: unconfigured, connected, disconnected or error. Read only.
    */
   connectionStatus?: string | null;
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * MCPClient.status.lastConnected: when Smarter last connected to the MCP server. Read only.
+   * When Smarter last connected to the MCP server. Read only.
    */
   lastConnected?: string | null;
   /**
-   * MCPClient.status.lastError: the error of the last failed connection, if any. Read only.
+   * The error of the last failed connection, if any. Read only.
    */
   lastError?: string | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * MCPClient.status.protocolVersion: the MCP protocol version negotiated with the server. Read only.
+   * The MCP protocol version negotiated with the server. Read only.
    */
   protocolVersion?: string | null;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   /**
-   * MCPClient.status.serverName: the name that the MCP server reported. Read only.
+   * The name that the MCP server gave for itself. Read only.
    */
   serverName?: string | null;
   /**
-   * MCPClient.status.serverVersion: the version that the MCP server reported. Read only.
+   * The version that the MCP server gave for itself. Read only.
    */
   serverVersion?: string | null;
   /**
-   * MCPClient.status.tools: the names of the MCP server's tools that this MCPClient offers the LLM, as of the last connection. Read only.
+   * The names of the MCP server's tools that this MCPClient offers the LLM, as of the last connection. Read only.
    */
   tools?: string[] | null;
   /**
-   * MCPClient.status.username: The Smarter user who created this MCPClient. Read only.
+   * The username of the MCPClient's owner. Read only.
    */
   username: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;

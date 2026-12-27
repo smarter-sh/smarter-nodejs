@@ -48,7 +48,8 @@ describe("catalog", () => {
   it("apply() accepts any plugin kind, and refuses other kinds", async () => {
     platform.route("POST", "cli/apply/", { json: { message: "applied" } });
     const manifest = { kind: "ApiPlugin", metadata: { name: "p" }, spec: {} };
-    expect((await platform.client.plugins.apply(manifest)).message).toBe("applied");
+    for (const kind of ["ApiPlugin", "StaticPlugin", "Plugin", "FileLibraryPlugin"])
+      expect((await platform.client.plugins.apply({ ...manifest, kind })).message).toBe("applied");
     await expect(platform.client.plugins.apply({ ...manifest, kind: "Secret" })).rejects.toBeInstanceOf(
       SmarterValueError,
     );

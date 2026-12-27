@@ -22,10 +22,16 @@
 import type { SAMAccount } from "./account.ts";
 import type { SAMApiConnection } from "./apiconnection.ts";
 import type { SAMApiPlugin } from "./apiplugin.ts";
+import type { SAMAuthToken } from "./authtoken.ts";
 import type { SAMBudget } from "./budget.ts";
+import type { SAMCatalog } from "./catalog.ts";
 import type { SAMCustomDomain } from "./customdomain.ts";
+import type { SAMDatabase } from "./database.ts";
+import type { SAMFileLibraryPlugin } from "./filelibraryplugin.ts";
+import type { SAMFileStore } from "./filestore.ts";
 import type { SAMGuardrail } from "./guardrail.ts";
 import type { SAMImageSearchPlugin } from "./imagesearchplugin.ts";
+import type { SAMInterview } from "./interview.ts";
 import type { SAMLLMClient } from "./llmclient.ts";
 import type { SAMLLMHost } from "./llmhost.ts";
 import type { SAMLLMHostCompute } from "./llmhostcompute.ts";
@@ -40,6 +46,7 @@ import type { SAMSkillPlugin } from "./skillplugin.ts";
 import type { SAMSmarterAuthToken } from "./smarterauthtoken.ts";
 import type { SAMSqlConnection } from "./sqlconnection.ts";
 import type { SAMSqlPlugin } from "./sqlplugin.ts";
+import type { SAMStaticPlugin } from "./staticplugin.ts";
 import type { SAMUser } from "./user.ts";
 import type { SAMVectorsearch } from "./vectorsearch.ts";
 import type { SAMVectorstore } from "./vectorstore.ts";
@@ -48,10 +55,16 @@ import type { SAMWebsearchPlugin } from "./websearchplugin.ts";
 export type { SAMAccount } from "./account.ts";
 export type { SAMApiConnection } from "./apiconnection.ts";
 export type { SAMApiPlugin } from "./apiplugin.ts";
+export type { SAMAuthToken } from "./authtoken.ts";
 export type { SAMBudget } from "./budget.ts";
+export type { SAMCatalog } from "./catalog.ts";
 export type { SAMCustomDomain } from "./customdomain.ts";
+export type { SAMDatabase } from "./database.ts";
+export type { SAMFileLibraryPlugin } from "./filelibraryplugin.ts";
+export type { SAMFileStore } from "./filestore.ts";
 export type { SAMGuardrail } from "./guardrail.ts";
 export type { SAMImageSearchPlugin } from "./imagesearchplugin.ts";
+export type { SAMInterview } from "./interview.ts";
 export type { SAMLLMClient } from "./llmclient.ts";
 export type { SAMLLMHost } from "./llmhost.ts";
 export type { SAMLLMHostCompute } from "./llmhostcompute.ts";
@@ -66,6 +79,7 @@ export type { SAMSkillPlugin } from "./skillplugin.ts";
 export type { SAMSmarterAuthToken } from "./smarterauthtoken.ts";
 export type { SAMSqlConnection } from "./sqlconnection.ts";
 export type { SAMSqlPlugin } from "./sqlplugin.ts";
+export type { SAMStaticPlugin } from "./staticplugin.ts";
 export type { SAMUser } from "./user.ts";
 export type { SAMVectorsearch } from "./vectorsearch.ts";
 export type { SAMVectorstore } from "./vectorstore.ts";
@@ -77,10 +91,16 @@ export interface SAMKinds {
   Account: SAMAccount;
   ApiConnection: SAMApiConnection;
   ApiPlugin: SAMApiPlugin;
+  AuthToken: SAMAuthToken;
   Budget: SAMBudget;
+  Catalog: SAMCatalog;
   CustomDomain: SAMCustomDomain;
+  Database: SAMDatabase;
+  FileLibraryPlugin: SAMFileLibraryPlugin;
+  FileStore: SAMFileStore;
   Guardrail: SAMGuardrail;
   ImageSearchPlugin: SAMImageSearchPlugin;
+  Interview: SAMInterview;
   LLMClient: SAMLLMClient;
   LLMHost: SAMLLMHost;
   LLMHostCompute: SAMLLMHostCompute;
@@ -95,6 +115,7 @@ export interface SAMKinds {
   SmarterAuthToken: SAMSmarterAuthToken;
   SqlConnection: SAMSqlConnection;
   SqlPlugin: SAMSqlPlugin;
+  StaticPlugin: SAMStaticPlugin;
   User: SAMUser;
   Vectorsearch: SAMVectorsearch;
   Vectorstore: SAMVectorstore;
@@ -109,10 +130,16 @@ export const SAM_KINDS: readonly SAMKind[] = [
   "Account",
   "ApiConnection",
   "ApiPlugin",
+  "AuthToken",
   "Budget",
+  "Catalog",
   "CustomDomain",
+  "Database",
+  "FileLibraryPlugin",
+  "FileStore",
   "Guardrail",
   "ImageSearchPlugin",
+  "Interview",
   "LLMClient",
   "LLMHost",
   "LLMHostCompute",
@@ -127,6 +154,7 @@ export const SAM_KINDS: readonly SAMKind[] = [
   "SmarterAuthToken",
   "SqlConnection",
   "SqlPlugin",
+  "StaticPlugin",
   "User",
   "Vectorsearch",
   "Vectorstore",

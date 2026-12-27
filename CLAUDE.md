@@ -50,7 +50,7 @@ This file holds only what applies to nearly every task.
 | `skills/`        | Agent Skills                                                                                   |
 
 The SDK's user documentation lives in the platform's repository:
-`../smarter/docs/source/smarter-framework/smarter-nodejs*`.
+`../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs*`.
 
 ## Common commands
 

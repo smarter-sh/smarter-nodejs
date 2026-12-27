@@ -1,31 +1,66 @@
 /**
- * The SAM type of the `User` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of a user: a person who can sign in to Smarter, and the accounts to which they belong.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [User](https://docs.smarter.sh/smarter-resources/smarter-account.html) in the Smarter documentation.
  */
 
 /**
- * Smarter API Manifest - User
+ * The manifest of a user: a person who can sign in to Smarter, and the accounts to which they belong.
+ *
+ * A person has one user on a platform, however many groups they belong to. An instructor who teaches two class
+ * sections has one User manifest, which lists the accounts of both sections.
+ *
+ * `smarter apply` creates or changes the user that a manifest describes, which only a superuser may do, and
+ * `smarter describe` returns the manifest of an existing user. For example:
+ *
+ * ```yaml
+ * apiVersion: smarter.sh/v1
+ * kind: User
+ * metadata:
+ *   name: maria
+ *   username: maria
+ *   description: Teaches Biology 101
+ *   version: 1.0.0
+ * spec:
+ *   config:
+ *     firstName: Maria
+ *     lastName: Example
+ *     email: maria@example.com
+ *     isActive: true
+ *   accounts:
+ *     - accountNumber: "1234-5678-9012"
+ *       isAccountAdmin: true
+ * ```
+ *
+ * **Fields**
+ *
+ * - `metadata`: the username, and a description of the person's role.
+ * - `spec`: the person's name, email address and permissions, in `config`, and the accounts to which they belong,
+ *   in `accounts`.
+ * - `status`: what Smarter reports about the user, such as when they joined. It is read-only, and ignored in a
+ *   manifest that is applied.
+ *
+ * A manifest never contains a password. `spec.config.passwordSecret` can name a Secret that contains one.
  */
 export interface SAMUser {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMUserMetadata;
   spec: SAMUserSpec;
   /**
-   * User.status[obj]: Optional, Read-only. Stateful status information about the User.
+   * What Smarter reports about the User. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMUserStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * User.metadata[obj]: Required, the User metadata.
+ * The name, description, version, tags and annotations of the User.
  */
 export interface SAMUserMetadata {
   /**
@@ -35,122 +70,153 @@ export interface SAMUserMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * User.metadata.username[str]. Required. The Django username of the user.
+   * The username with which the person signs in.
    */
   username: string;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * User.spec[obj]: Required, the User specification.
+ * The settings of the User.
  */
 export interface SAMUserSpec {
   /**
-   * User.spec.accounts[list]. Optional. The accounts that the User belongs to, e.g. the departments of an organization, each with whether the user administers it. Omitted, the user belongs to the account of whoever applies the manifest. Apply adds each membership that is missing and updates the others, but never removes one, which would delete every resource that the user owns in that account. A superuser may list any account; anyone else only accounts that they administer.
+   * The accounts that the User belongs to, e.g. the departments of an organization, each with whether the user administers it. Omitted, the user belongs to the account of whoever applies the manifest. Apply adds each membership that is missing and updates the others, but never removes one, which would delete every resource that the user owns in that account. A superuser may list any account; anyone else only accounts that they administer.
    */
   accounts?: SAMUserAccountMembership[] | null;
   config: SAMUserSpecConfig;
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API User Manifest User.spec.accounts[]: the user's membership of one account.
+ * One entry of a User manifest's `spec.accounts`: the person's membership of one account.
+ *
+ * A person can belong to several accounts, and have a different role in each. For example, an instructor administers
+ * the accounts of the two class sections that she teaches, and is an ordinary member of the evening course in which
+ * she is a student. Her manifest then has three entries.
+ *
+ * `apply` creates each membership that is missing, and updates the others. Removing an entry from the manifest does
+ * not end the membership, because that would delete every resource that the person owns in the account. An account may
+ * be listed only once.
  */
 export interface SAMUserAccountMembership {
   /**
-   * User.spec.accounts.accountNumber[str]. The number of an account that the User belongs to.
+   * The number of an account that the User belongs to.
    */
   accountNumber: string;
   /**
-   * User.spec.accounts.isAccountAdmin[bool]. Optional. Whether the User administers this account, and only this one: manages every resource in it. Default: false.
+   * Whether the User administers this account, and only this one: manages every resource in it. Default: false.
    */
   isAccountAdmin?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
- * User.spec.config[object]. The configuration for the User.
+ * The person's name, email address, status and password.
  */
 export interface SAMUserSpecConfig {
   /**
-   * User.spec.configuration.email[str]. The email address of the User.
+   * The person's email address.
    */
   email: string;
   /**
-   * User.spec.configuration.firstName[str]. Optional. The first name of the User.
+   * The person's first name.
    */
   firstName?: string | null;
   /**
-   * User.spec.configuration.isActive[bool]. Designates whether this User should be treated as active.
+   * Whether the person can sign in.
    */
   isActive: boolean;
   /**
-   * User.spec.configuration.isStaff[bool]. Optional. Designates whether the User has admin permissions.
+   * Whether the person can use the Django admin site, and administers every account to which they belong.
    */
   isStaff?: boolean | null;
   /**
-   * User.spec.configuration.lastName[str]. Optional. The last name of the User.
+   * The person's last name.
    */
   lastName?: string | null;
   /**
-   * User.spec.configuration.passwordSecret[str]. Optional. The name of a Secret whose value becomes the User's password, each time the manifest is applied, e.g. the published password of a demonstration user. A manifest never holds a password itself. Only a superuser may set it.
+   * The name of a Secret whose value becomes the User's password, each time the manifest is applied, e.g. the published password of a demonstration user. A manifest never holds a password itself. Only a superuser may set it.
    */
   passwordSecret?: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API User Manifest - Status class.
+ * The `status` of a User manifest: facts about the user that a manifest cannot set.
+ *
+ * `describe` returns it for an existing user, and `apply` ignores it.
+ *
+ * **Fields**
+ *
+ * - `account_number`: the number of an account to which the user belongs. A user may belong to several, all of which
+ *   a superuser sees in `spec.accounts`.
+ * - `username`: the username of the user that the manifest describes.
+ * - `created`: the date and time at which the user joined the platform.
+ * - `modified`: the user's last sign-in, or the same as `created` if they have never signed in.
  */
 export interface SAMUserStatus {
   /**
-   * User.status.account_number: The account owner of this User. Read only.
+   * The number of an account to which the user belongs. Read only.
    */
   account_number: string;
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   /**
-   * User.status.account_number: The Smarter user who created this User. Read only.
+   * The username with which the user signs in. Read only.
    */
   username: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;

@@ -1,31 +1,31 @@
 /**
- * The SAM type of the `Proxy` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of a Proxy: a governed route from an application to an LLM provider's API.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [Proxy](https://docs.smarter.sh/smarter-resources/smarter-proxy.html) in the Smarter documentation.
  */
 
 /**
- * Smarter API Manifest - Proxy.
+ * The manifest of a Proxy: a governed route from an application to an LLM provider's API.
  */
 export interface SAMProxy {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMProxyMetadata;
   spec: SAMProxySpec;
   /**
-   * Proxy.status[obj]: Optional, Read-only. Stateful status information about the Proxy.
+   * What Smarter reports about the Proxy. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMProxyStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Proxy.metadata[obj]: Required, the Proxy metadata.
+ * The name, description, version, tags and annotations of the Proxy.
  */
 export interface SAMProxyMetadata {
   /**
@@ -35,140 +35,157 @@ export interface SAMProxyMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Proxy.spec[obj]: Required, the Proxy specification.
+ * The settings of the Proxy.
  */
 export interface SAMProxySpec {
   /**
-   * Proxy.spec.allowedPaths[list]: glob patterns of the paths, relative to baseUrl, that callers may use, e.g. chat/completions or models/*. Empty allows every path.
+   * Glob patterns of the paths, relative to baseUrl, that callers may use, e.g. chat/completions or models/*. Empty allows every path.
    */
   allowedPaths?: string[];
   /**
-   * Proxy.spec.apiKey[str]: the name of the Secret that contains the provider's API key. It must belong to, or be shared with, the manifest's owner. Defaults to the Provider's API key.
+   * The name of the Secret that contains the provider's API key. It must belong to, or be shared with, the manifest's owner. Defaults to the Provider's API key.
    */
   apiKey?: string | null;
   auth?: SAMProxySpecAuth;
   /**
-   * Proxy.spec.baseUrl[str]: the base URL of the provider's API, e.g. https://api.openai.com/v1/. Defaults to the Provider's base URL.
+   * The base URL of the provider's API, e.g. https://api.openai.com/v1/. Defaults to the Provider's base URL.
    */
   baseUrl?: string | null;
   /**
-   * Proxy.spec.customDomain[str]: the name of a CustomDomain of the owner's account, e.g. llm_example_com, on which the Proxy is also served once the domain is verified, at https://<name>.<domain>/, e.g. https://openai.llm.example.com/, whose root is the provider's base URL. Several Proxies may share a domain. Leave it out to serve the Proxy only at /api/v1/proxy/<name>/.
+   * The name of a CustomDomain of the owner's account, e.g. llm_example_com, on which the Proxy is also served once the domain is verified, at https://<name>.<domain>/, e.g. https://openai.llm.example.com/, whose root is the provider's base URL. Several Proxies may share a domain. Leave it out to serve the Proxy only at /api/v1/proxy/<name>/.
    */
   customDomain?: string | null;
   /**
-   * Proxy.spec.guardrails[list]. Optional. The names of the Guardrails that screen the requests that the Proxy relays, and the provider's answers. Example: ['pii_redaction_input']. Each must be a Guardrail that you own, or that is shared with you, such as Smarter's built-in guardrails. Input guardrails run on the caller's latest message before it is sent to the provider: a block is refused, in the provider API's own error format, and never reaches the provider. Output guardrails run on the answer before it is returned, streamed or not: a streamed answer is then read whole before any of it is returned. Only the conversation APIs are screened: chat/completions, completions, responses, messages and Gemini's generateContent.
+   * The names of the Guardrails that screen the requests that the Proxy relays, and the provider's answers. Example: ['pii_redaction_input']. Each must be a Guardrail that you own, or that is shared with you, such as Smarter's built-in guardrails. Input guardrails run on the caller's latest message before it is sent to the provider: a block is refused, in the provider API's own error format, and never reaches the provider. Output guardrails run on the answer before it is returned, streamed or not: a streamed answer is then read whole before any of it is returned. Only the conversation APIs are screened: chat/completions, completions, responses, messages and Gemini's generateContent.
    */
   guardrails?: string[] | null;
   /**
-   * Proxy.spec.headers[dict]: other HTTP headers that are added to every request, e.g. anthropic-version. They replace the caller's headers of the same name.
+   * Other HTTP headers that are added to every request, e.g. anthropic-version. They replace the caller's headers of the same name.
    */
   headers?: {
     [k: string]: string | undefined;
   };
   /**
-   * Proxy.spec.isActive[bool]: inactive Proxy refuse every request.
+   * Whether the Proxy forwards requests. An inactive Proxy refuses every request.
    */
   isActive?: boolean;
   /**
-   * Proxy.spec.journalBodies[bool]: whether the journal entry of each forwarded request keeps the request's and the response's bodies, i.e. the prompts and the completions, with their credentials redacted. Set it to false to keep only the method, path, status and token usage.
+   * Whether the journal entry of each forwarded request keeps the request's and the response's bodies, i.e. the prompts and the completions, with their credentials redacted. Set it to false to keep only the method, path, status and token usage.
    */
   journalBodies?: boolean;
   /**
-   * Proxy.spec.provider[str]: the name of the Provider whose API the Proxy forwards to, e.g. openai. It must belong to, or be shared with, the manifest's owner.
+   * The name of the Provider whose API the Proxy forwards to, e.g. openai. It must belong to, or be shared with, the manifest's owner.
    */
   provider: string;
   /**
-   * Proxy.spec.timeout[int]: the most seconds to wait for the provider's response.
+   * Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+   */
+  sharing?: ("private" | "shared") | null;
+  /**
+   * The largest number of seconds to wait for the provider's response.
    */
   timeout?: number;
   [k: string]: unknown | undefined;
 }
 /**
- * Proxy.spec.auth[object]: how the provider expects its API key. Defaults to Authorization: Bearer.
+ * How the provider expects its API key. Defaults to Authorization: Bearer.
  */
 export interface SAMProxySpecAuth {
   /**
-   * Proxy.spec.auth.header[str]: the HTTP header in which the provider expects its API key, e.g. Authorization (OpenAI), x-api-key (Anthropic) or x-goog-api-key (Google Gemini).
+   * The HTTP header in which the provider expects its API key, e.g. Authorization (OpenAI), x-api-key (Anthropic) or x-goog-api-key (Google Gemini).
    */
   header?: string;
   /**
-   * Proxy.spec.auth.scheme[str]: the prefix of the API key in the header, e.g. Bearer. Empty or null for none, e.g. for x-api-key.
+   * The prefix of the API key in the header, e.g. Bearer. Empty or null for none, e.g. for x-api-key.
    */
   scheme?: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API Proxy Manifest - Status class.
+ * The owner and URL of a Proxy, and the address to which it forwards requests.
  *
  * Read only. Besides ownership, it reports where the Proxy is, and where it forwards to.
  */
 export interface SAMProxyStatus {
   /**
-   * Proxy.status.accountNumber: The account owner of this Proxy. Read only.
+   * The account number of the Proxy's owner. Read only.
    */
   accountNumber: string;
   /**
-   * Proxy.status.apiKeySecret: The name of the Secret whose API key is added to requests: spec.apiKey, else the Provider's. None if there is none. Read only.
+   * The name of the Secret whose API key is added to requests: spec.apiKey, else the Provider's. None if there is none. Read only.
    */
   apiKeySecret?: string | null;
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   /**
-   * Proxy.status.upstreamUrl: The base URL of the provider's API, to which requests are forwarded: spec.baseUrl, else the Provider's. Read only.
+   * The base URL of the provider's API, to which requests are forwarded: spec.baseUrl, else the Provider's. Read only.
    */
   upstreamUrl?: string | null;
   /**
-   * Proxy.status.url: The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK: https://<name>.<domain>/ once spec.customDomain is verified, else /api/v1/proxy/<name>/ on the platform. Read only.
+   * The URL of the Proxy's passthrough endpoint, to use as the base URL of the provider's SDK: https://<name>.<domain>/ once spec.customDomain is verified, else /api/v1/proxy/<name>/ on the platform. Read only.
    */
   url?: string | null;
   /**
-   * Proxy.status.username: The Smarter user who created this Proxy. Read only.
+   * The username of the Proxy's owner. Read only.
    */
   username: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;
