@@ -1,31 +1,31 @@
 /**
- * The SAM type of the `Prompt` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of a Prompt: one chat session with an LLMClient.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [Prompt](https://docs.smarter.sh/smarter-resources/smarter-prompt.html) in the Smarter documentation.
  */
 
 /**
- * Smarter API Manifest - Prompt.
+ * The manifest of a Prompt: one chat session with an LLMClient.
  */
 export interface SAMPrompt {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMPromptMetadata;
   spec: SAMPromptSpecConfig;
   /**
-   * Prompt.status[obj]: Optional, Read-only. Stateful status information about the Prompt.
+   * What Smarter reports about the Prompt. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMPromptStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Prompt.metadata[obj]: Required, the Prompt metadata.
+ * The name, description, version, tags and annotations of the Prompt.
  */
 export interface SAMPromptMetadata {
   /**
@@ -35,81 +35,94 @@ export interface SAMPromptMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Prompt.spec[obj]: Required, the Prompt specification.
+ * The settings of the Prompt.
  */
 export interface SAMPromptSpecConfig {
   /**
-   * Prompt.spec.configuration.ipAddress[str]. Read only. The IP address of the client that started the chat session.
+   * The IP address from which the chat session was started. Read only.
    */
   ipAddress?: string | null;
   /**
-   * Prompt.spec.configuration.llmclient[str]. Read only. The name of the LLMClient of the chat session.
+   * The name of the LLMClient that the person chatted with. Read only.
    */
   llmclient?: string | null;
   /**
-   * Prompt.spec.configuration.sessionKey[str]. Read only. The session key of the Prompt's chat session.
+   * The key that identifies the chat session. Read only.
    */
   sessionKey?: string | null;
   /**
-   * Prompt.spec.configuration.url[str]. Read only. The url at which the chat session was started.
+   * The URL at which the chat session was started. Read only.
    */
   url?: string | null;
   /**
-   * Prompt.spec.configuration.userAgent[str]. Read only. The user agent of the client that started the chat session.
+   * The user agent of the browser or program that started the chat session. Read only.
    */
   userAgent?: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API Prompt Manifest - Status class.
+ * When a chat session was started, and when it last changed.
  */
 export interface SAMPromptStatus {
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;

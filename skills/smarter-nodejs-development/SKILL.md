@@ -63,7 +63,7 @@ both SDKs should be fixed.
 | `skills/`                                      | These skills                                                                     |
 
 The SDK's documentation lives in the **platform's** repository:
-`../smarter/docs/source/smarter-framework/smarter-nodejs*`. See
+`../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs*`. See
 `smarter-sphinx-docs`.
 
 ## Before you start
@@ -102,7 +102,7 @@ with `npm install --include=dev`, as `make init` does.
    saying what the Python SDK's docstring says. See `smarter-tsdoc`.
 10. **No top-level `await`, and ES modules only** (ADR-020): CommonJS callers
     `require()` the package.
-11. **smarter Sphinx docs** should build the SDK's pages in the smarter/docs/source/smarter-framework/. See `smarter-sphinx-docs`.
+11. **smarter Sphinx docs** should build the SDK's pages in the smarter/docs/source/smarter-framework/smarter-sdks/. See `smarter-sphinx-docs`.
 
 ## Architecture, and why
 
@@ -168,7 +168,7 @@ one of them, and add an ADR when you make a new decision of that size.
    `test/contracts.test.ts`, and a check in `test/live/live.test.ts` if it is
    safe (no deploy, no destructive change to existing data).
 6. Run `make test`, `make test-live`, and the hooks.
-7. Update the docs page in `../smarter/docs/source/smarter-framework/smarter-nodejs/`
+7. Update the docs page in `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs/`
    and regenerate the api reference (`smarter-sphinx-docs`).
 8. If the Python SDK lacks the endpoint, say so in your summary.
 

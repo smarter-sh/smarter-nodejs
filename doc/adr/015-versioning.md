@@ -12,7 +12,11 @@ The platform's api version is `smarter.sh/v1`, and its releases are versioned by
 
 ## Decision
 
-The SDK is versioned by semantic-release from conventional commits, independently of the platform and of the Python SDK. Its version is in `package.json`, and in `src/version.ts`, which the release writes. It targets the `smarter.sh/v1` api, which every manifest's `apiVersion` names. Compatibility across platform releases comes from forward-compatible models (ADR-004) and contract tests (ADR-005), not from matching version numbers. `client.version()` reports the platform's version.
+The SDK is versioned by semantic-release from conventional commits, independently of the platform and of the Python SDK. Its version is in `package.json`, and in `src/version.ts`, which the release writes (`scripts/write_version.sh`). `main` makes releases, and `alpha` and `beta` prereleases (`1.2.0-alpha.1`).
+
+Only `main` commits release files. A release on `main` commits the version files and `CHANGELOG.md` before it tags; a prerelease tags the pushed commit as it is, and the publish job writes its version before it builds (ADR-010). When prereleases committed them too, each release on `main` and each prerelease on `alpha` changed the same lines, and every pull request from `alpha` to `main` conflicted on them. So between releases, `alpha`'s `package.json` and `src/version.ts` hold `main`'s last version, not the prerelease's.
+
+The SDK targets the `smarter.sh/v1` api, which every manifest's `apiVersion` names. Compatibility across platform releases comes from forward-compatible models (ADR-004) and contract tests (ADR-005), not from matching version numbers. `client.version()` reports the platform's version.
 
 A change to an exported type is a change to the api: a breaking one is a `feat!` or has a `BREAKING CHANGE:` footer.
 

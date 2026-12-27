@@ -1,35 +1,66 @@
 /**
- * The SAM type of the `Account` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of an account: a group of users who belong together, whatever the group is in the real world.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [Account](https://docs.smarter.sh/smarter-resources/smarter-account.html) in the Smarter documentation.
  */
 
 /**
- * Smarter API Manifest - Account
+ * The manifest of an account: a group of users who belong together, whatever the group is in the real world.
+ *
+ * An account can stand for a company, a department, a class section, a research lab, or a client of a consultancy.
+ * Users belong to it, own resources in it, and share budgets and reports within it. Accounts form a tree, for example
+ * with a university above its departments, so a manifest for each of them describes the whole organization.
+ *
+ * `smarter apply` creates or changes the account that a manifest describes, and `smarter describe` returns the
+ * manifest of an existing one. Only a superuser may do either. For example:
+ *
+ * ```yaml
+ * apiVersion: smarter.sh/v1
+ * kind: Account
+ * metadata:
+ *   name: biology_101
+ *   description: Biology 101, Section 2
+ *   version: 1.0.0
+ * spec:
+ *   config:
+ *     companyName: Biology 101, Section 2
+ *     parent: "1234-5678-9012"
+ *     hasStudents: true
+ * ```
+ *
+ * **Fields**
+ *
+ * - `metadata`: the account's name and, optionally, its number.
+ * - `spec`: its contact details, its place in the tree, and what it shares.
+ * - `status`: what Smarter reports about it, such as when it was created. It is read-only, and ignored in a manifest
+ *   that is applied.
+ *
+ * The users of the account are not in its manifest: each has a User manifest, which lists the accounts to which the
+ * person belongs. A manifest can't delete an account, because the kind has no `delete` command.
  */
 export interface SAMAccount {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMAccountMetadata;
   spec: SAMAccountSpec;
   /**
-   * Account.status[obj]: Optional, Read-only. Stateful status information about the Account.
+   * What Smarter reports about the Account. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMAccountStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Account.metadata[obj]: Required, the Account metadata.
+ * The name, description, version, tags and annotations of the Account.
  */
 export interface SAMAccountMetadata {
   /**
-   * Account.metadata.accountNumber[str]. The 12-digit number of the Smarter Account, in the format '####-####-####'. Applying a manifest that creates the account gives it this number, so that an organization's accounts have the same numbers on every platform; omitted, a new account gets a random one. It never changes: a manifest whose number differs from its existing account's is refused.
+   * The 12-digit number of the Smarter Account, in the format '####-####-####'. Applying a manifest that creates the account gives it this number, so that an organization's accounts have the same numbers on every platform; omitted, a new account gets a random one. It never changes: a manifest whose number differs from its existing account's is refused.
    */
   accountNumber?: string | null;
   /**
@@ -39,124 +70,156 @@ export interface SAMAccountMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Account.spec[obj]: Required, the Account specification.
+ * The settings of the Account.
  */
 export interface SAMAccountSpec {
   config: SAMAccountSpecConfig;
   [k: string]: unknown | undefined;
 }
 /**
- * Account.spec.config[object]. The configuration for the Account.
+ * The account's contact details, its place in the tree of accounts, and what it shares.
  */
 export interface SAMAccountSpecConfig {
   /**
-   * Account.spec.configuration.address1[str]. The primary address for the Account.
+   * The street address of the organization.
    */
   address1?: string | null;
   /**
-   * Account.spec.configuration.address2[str]. Optional. The secondary address for the Account.
+   * The second line of the street address, e.g. a suite or floor.
    */
   address2?: string | null;
   /**
-   * Account.spec.configuration.city[str]. The city for the Account.
+   * The city of the organization's address.
    */
   city?: string | null;
   /**
-   * Account.spec.configuration.companyName[str]. The legal entity of your Smarter Account for invoicing and legal correspondence.
+   * The legal name of the organization, for invoices and correspondence.
    */
   companyName: string;
   /**
-   * Account.spec.configuration.country[str]. The ISO 3166 country code for the Account. Default: USA.
+   * The two-letter ISO 3166 code of the organization's country. Defaults to US.
    */
   country?: string;
   /**
-   * Account.spec.configuration.currency[str]. The primary ISO 4217 currency for the Account. Default: USD.
+   * The ISO 4217 code of the organization's currency. Defaults to USD.
    */
   currency?: string;
   /**
-   * Account.spec.configuration.language[str]. The primary BCP 47 language tag for the Account. Default: en-US.
+   * Whether this Account is a course's, whose users are students. Each of them is emailed an API key when they are added, and has at most one active key. Omitted means no.
+   */
+  hasStudents?: boolean;
+  /**
+   * The BCP 47 tag of the organization's language. Defaults to en-US.
    */
   language?: string;
   /**
-   * Account.spec.configuration.parent[str]. Optional. The account number of the Account above this one in its organization, e.g. a department's company. Omitted means directly under the Smarter account, the root of the account tree.
+   * The account number of the Account above this one in its organization, e.g. a department's company. Omitted means directly under the Smarter account, the root of the account tree.
    */
   parent?: string | null;
   /**
-   * Account.spec.configuration.phoneNumber[str]. The primary phone number for the Account.
+   * The organization's main telephone number.
    */
   phoneNumber?: string | null;
   /**
-   * Account.spec.configuration.postalCode[str]. The postal code for the Account.
+   * The postal code of the organization's address.
    */
   postalCode?: string | null;
   /**
-   * Account.spec.configuration.shareScope[str]. Optional. The account number of this Account or one of its ancestors, whose whole subtree may read this account's resources, e.g. an IT department that shares its Secrets and Connections with its company. Omitted means that the account shares nothing.
+   * The account number of this Account or one of its ancestors, whose whole subtree may read this account's resources, e.g. an IT department that shares its Secrets and Connections with its company. Omitted means that the account shares nothing.
    */
   shareScope?: string | null;
   /**
-   * Account.spec.configuration.state[str]. The state for the Account.
+   * The state or province of the organization's address.
    */
   state?: string | null;
   /**
-   * Account.spec.configuration.timezone[str]. The primary IANA timezone for the Account. Default: America/New_York.
+   * The IANA name of the organization's time zone. Defaults to America/New_York.
    */
   timezone?: string;
+  /**
+   * Whether this Account, and every one under it, may use what accounts outside its own subtree share. The Smarter account's resources, e.g. its Providers, are always shared. Omitted means yes.
+   */
+  useSharedResources?: boolean;
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API Account Manifest - Status class.
+ * What Smarter reports about an account: when it was created and changed, and who belongs to it.
+ *
+ * `smarter describe` returns it in the manifest of the account. It is read-only: a status in a manifest that is
+ * applied is ignored.
+ *
+ * **Fields**
+ *
+ * - `adminAccount`: the username of the account's administrator, the one with the lowest id if it has several. It is
+ *   null if the account has no administrator.
+ * - `recordLocator`: identifies the account in Smarter's reports and budgets.
+ * - `created` and `modified`: when the account was created, and when it last changed.
+ * - `dependencies`: the users who belong to the account.
  */
 export interface SAMAccountStatus {
   /**
-   * Account.status.adminAccount: The designated Smarter admin user for this Account. Read only.
+   * The username of the account's administrator. Read only.
    */
-  adminAccount: string;
+  adminAccount?: string | null;
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;

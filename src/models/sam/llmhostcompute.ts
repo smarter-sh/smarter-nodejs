@@ -1,31 +1,31 @@
 /**
- * The SAM type of the `LLMHostCompute` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of an LLMHostCompute: a type of Kubernetes node on which LLMHosts run.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [LLMHostCompute](https://docs.smarter.sh/smarter-resources/smarter-llmhost.html) in the Smarter documentation.
  */
 
 /**
- * Smarter API Manifest - LLMHostCompute.
+ * The manifest of an LLMHostCompute: a type of Kubernetes node on which LLMHosts run.
  */
 export interface SAMLLMHostCompute {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMLLMHostComputeMetadata;
   spec: SAMLLMHostComputeSpec;
   /**
-   * LLMHostCompute.status[obj]: Optional, Read-only. Stateful status information about the LLMHostCompute.
+   * What Smarter reports about the LLMHostCompute. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMLLMHostComputeStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * LLMHostCompute.metadata[obj]: Required, the LLMHostCompute metadata.
+ * The name, description, version, tags and annotations of the LLMHostCompute.
  */
 export interface SAMLLMHostComputeMetadata {
   /**
@@ -35,186 +35,203 @@ export interface SAMLLMHostComputeMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * LLMHostCompute.spec[obj]: Required, the LLMHostCompute specification.
+ * The settings of the LLMHostCompute.
  */
 export interface SAMLLMHostComputeSpec {
   cost?: SAMLLMHostComputeCost;
   node: SAMLLMHostComputeNode;
   nodeGroup?: SAMLLMHostComputeNodeGroup;
+  /**
+   * Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+   */
+  sharing?: ("private" | "shared") | null;
   [k: string]: unknown | undefined;
 }
 /**
- * LLMHostCompute.spec.cost[object]: for reporting.
+ * The price of a node, from which Smarter estimates the cost of each LLMHost.
  */
 export interface SAMLLMHostComputeCost {
   /**
-   * LLMHostCompute.spec.cost.currency[str]: e.g. USD.
+   * The ISO 4217 code of the price's currency, e.g. USD.
    */
   currency?: string;
   /**
-   * LLMHostCompute.spec.cost.perHour[decimal]: the cost per hour of one node, e.g. its on-demand price.
+   * The price of one node per hour, e.g. its on-demand price.
    */
   perHour?: number | string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * LLMHostCompute.spec.node[object]: the kind of node.
+ * The instance type of each node, and its CPUs, memory and GPUs.
  */
 export interface SAMLLMHostComputeNode {
   /**
-   * LLMHostCompute.spec.node.amiType[str]: e.g. AL2023_x86_64_NVIDIA. Defaults to the NVIDIA AMI for a GPU node, else the standard AMI.
+   * The EKS AMI type of the node, e.g. AL2023_x86_64_NVIDIA. Defaults to the NVIDIA type for a node with GPUs, and otherwise to the standard one.
    */
   amiType?: string | null;
   /**
-   * LLMHostCompute.spec.node.capacityType[str]: ON_DEMAND or SPOT.
+   * The purchase option of the instances: ON_DEMAND or SPOT.
    */
   capacityType?: string;
   /**
-   * LLMHostCompute.spec.node.cpu[int]: the node's vCPUs.
+   * The number of vCPUs of the node.
    */
   cpu: number;
   /**
-   * LLMHostCompute.spec.node.diskSizeGb[int]: the node's root volume, for container images. Model weights are on the LLMHosts' own volumes.
+   * The size of the node's root volume, in GiB, which holds the container images. The model weights are on the LLMHosts' own volumes.
    */
   diskSizeGb?: number;
   /**
-   * LLMHostCompute.spec.node.gpu[object]: the node's GPUs. None for a CPU node.
+   * The GPUs of the node. Omitted for a node without GPUs.
    */
   gpu?: SAMLLMHostComputeGpu | null;
   /**
-   * LLMHostCompute.spec.node.instanceType[str]: e.g. g6.2xlarge.
+   * The cloud's instance type, e.g. g6.2xlarge.
    */
   instanceType: string;
   /**
-   * LLMHostCompute.spec.node.memoryGb[int]: the node's memory, in GiB.
+   * The memory of the node, in GiB.
    */
   memoryGb: number;
   [k: string]: unknown | undefined;
 }
 /**
- * Spec.node.gpu: the node's GPUs.
+ * The GPUs of a node.
  */
 export interface SAMLLMHostComputeGpu {
   /**
-   * LLMHostCompute.spec.node.gpu.count[int]: the node's GPUs.
+   * The number of GPUs of each node.
    */
   count: number;
   /**
-   * LLMHostCompute.spec.node.gpu.memoryGb[int]: the memory of one GPU, in GB.
+   * The memory of one GPU, in GB.
    */
   memoryGb: number;
   /**
-   * LLMHostCompute.spec.node.gpu.resource[str]: the Kubernetes extended resource that advertises the GPUs.
+   * The Kubernetes extended resource that advertises the GPUs.
    */
   resource?: string;
   /**
-   * LLMHostCompute.spec.node.gpu.type[str]: the GPU model, e.g. L4, A10G, H100-80GB.
+   * The GPU model, e.g. L4, A10G, H100-80GB.
    */
   type: string;
   [k: string]: unknown | undefined;
 }
 /**
- * LLMHostCompute.spec.nodeGroup[object]: the node group of the nodes.
+ * The node group that Smarter creates for the nodes, and its limits.
  */
 export interface SAMLLMHostComputeNodeGroup {
   /**
-   * LLMHostCompute.spec.nodeGroup.maxNodes[int]: the most nodes that Smarter adds to the node group.
+   * The largest number of nodes to which Smarter scales the node group.
    */
   maxNodes?: number;
   /**
-   * LLMHostCompute.spec.nodeGroup.subnetIds[list]: the node group's subnets. Defaults to the platform's. One subnet keeps the nodes in one availability zone, with the LLMHosts' model volumes.
+   * The node group's subnets. Defaults to the platform's. One subnet keeps the nodes in one availability zone, with the LLMHosts' model volumes.
    */
   subnetIds?: string[];
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API LLMHostCompute Manifest - Status class.
+ * The state of the node group of an LLMHostCompute.
  *
  * Read only. Besides ownership, it reports the node group, as of its most recent reconcile.
  */
 export interface SAMLLMHostComputeStatus {
   /**
-   * LLMHostCompute.status.account_number: The account owner of this LLMHostCompute. Read only.
+   * The account number of the LLMHostCompute's owner. Read only.
    */
   accountNumber: string;
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * LLMHostCompute.status.desiredNodes: the node group's desired size. Read only.
+   * The number of nodes that the node group should have. Read only.
    */
   desiredNodes?: number | null;
   /**
-   * LLMHostCompute.status.lastReconciledAt: when it was last reconciled. Read only.
+   * When Smarter last updated the node group. Read only.
    */
   lastReconciledAt?: string | null;
   /**
-   * LLMHostCompute.status.llmhosts: the LLMHosts that run on it. Read only.
+   * The LLMHosts that run on this compute. Read only.
    */
   llmhosts?: number | null;
   /**
-   * LLMHostCompute.status.message: the result of the last reconcile. Read only.
+   * The outcome of the last time that Smarter updated the node group. Read only.
    */
   message?: string | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * LLMHostCompute.status.nodeGroupName: the cloud's name of the node group. Read only.
+   * The name of the node group in the cloud. Read only.
    */
   nodeGroupName?: string | null;
   /**
-   * LLMHostCompute.status.nodeGroupStatus: e.g. absent, CREATING or ACTIVE. Read only.
+   * The state of the node group, e.g. absent, CREATING or ACTIVE. Read only.
    */
   nodeGroupStatus?: string | null;
   /**
-   * LLMHostCompute.status.readyNodes: the nodes that have joined the cluster. Read only.
+   * The number of nodes that have joined the cluster. Read only.
    */
   readyNodes?: number | null;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   /**
-   * LLMHostCompute.status.username: The Smarter user who created this LLMHostCompute. Read only.
+   * The username of the LLMHostCompute's owner. Read only.
    */
   username: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;

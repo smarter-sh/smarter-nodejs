@@ -89,6 +89,10 @@ describe("OpenAPI contract", () => {
    * chat api, and the reads of one related row of an LLMClient, or of one model of a Provider, whose
    * lists it reads instead. And the cli's documents command, which lists, adds or removes the
    * documents of a Vectorstore: the SDK doesn't cover it yet. The same as the Python SDK's.
+   *
+   * Nor does it cover App Builder's api and the cli's app commands, a chat's attachments, feedback and
+   * transcription, and an MCPClient's pinned definitions yet. `src/models/chat.ts` has the models of the
+   * chat's three.
    */
   const NOT_CALLED = new Set([
     "documents",
@@ -99,6 +103,25 @@ describe("OpenAPI contract", () => {
     "llmclient_customdomain_retrieve",
     "llmclient_extension_retrieve",
     "provider_model",
+    "llmclient_attachments",
+    "llmclient_feedback",
+    "llmclient_transcription",
+    "mcpclient_pins",
+    "mcpclient_pin_decision",
+    "appbuilder_connect",
+    "appbuilder_disconnect",
+    "appbuilder_next",
+    "appbuilder_result",
+    "appbuilder_sync",
+    "appbuilder_project_apply",
+    "appbuilder_project_cancel_team",
+    "appbuilder_project_create",
+    "appbuilder_project_events",
+    "appbuilder_project_file",
+    "appbuilder_project_list",
+    "appbuilder_project_rename",
+    "appbuilder_project_retrieve",
+    "appbuilder_project_save_secret",
   ]);
 
   const document = contract("openapi") as OpenApi;
@@ -225,7 +248,6 @@ describe("OpenAPI contract", () => {
       () => client.journal.list({ page: 2, search: "apply" }),
       () => client.journal.retrieve("0".repeat(64)),
       () => client.llmClients.config(12),
-      () => client.llmClients.providerRequest("rMTAwMDAxMgx", { sessionKey: "0".repeat(64) }),
       () => client.llmClients.prompt("rMTAwMDAxMgx", "Hello"),
       () => client.llmClients.stream(12, "Hello").untilDone(),
     ];
@@ -257,8 +279,8 @@ describe("OpenAPI contract", () => {
     llmclient_plugins: ["/llm-clients/{id}/plugins/", "get"],
     llmclient_extensions: ["/llm-clients/{id}/extensions", "get"],
     config: ["/llm-clients/{id}/config/", "post"],
-    provider_request: ["/llm-clients/{id}/provider-request/", "post"],
     prompt: ["/llm-clients/{id}/prompt/", "post"],
+    prompt_workbench: ["/llm-clients/{id}/prompt/", "post"],
     guardrails: ["/guardrails/", "get"],
     guardrail_eval: ["/guardrails/{id}/evaluate/", "post"],
     guardrail_events: ["/guardrails/{id}/events/", "get"],

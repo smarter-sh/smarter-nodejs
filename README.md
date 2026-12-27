@@ -118,11 +118,6 @@ console.log(stream.response.text);
 // extensions, the session's tool calls and the complete meta_data.
 const config = await client.llmClients.config(llmclient.id, { verbose: true });
 console.log(config.plugins.plugins.map((plugin) => plugin.plugin_meta.name));
-
-// The body that Smarter sends to the LLM provider for this session, without Smarter's own
-// messages, fields, api url or key: send it with curl, or to the Prompt Passthrough api.
-const body = await client.llmClients.providerRequest(llmclient.id, { sessionKey: chat.sessionKey });
-console.log(body.model, body.messages.length);
 ```
 
 ### Errors
@@ -174,12 +169,15 @@ Commit messages are [conventional commits](https://www.conventionalcommits.org/)
 [semantic-release](https://semantic-release.gitbook.io/) versions the package from them, as it does
 [Smarter Chat](https://github.com/smarter-sh/smarter-chat). On each push to `main`, and to `alpha` and
 `beta` (prereleases, e.g. `1.0.0-alpha.1`), `.github/workflows/pushMain.yml` runs the tests and the
-build, and if they pass, determines the next version, writes it to `package.json` and `src/version.ts`,
-adds the release notes to `CHANGELOG.md`, tags the commit and creates a GitHub release. It then builds
-the tag and publishes it to npm as [@smarter.sh/api](https://www.npmjs.com/package/@smarter.sh/api),
-with npm's trusted publishing and a provenance statement: a release from `main` with the `latest`
-dist-tag, and a prerelease with `alpha` or `beta`. A release on `main` is then merged back into
-`alpha`. `feat` commits are minor releases, `fix` and `perf` commits are patches, and a
+build, and if they pass, determines the next version, tags the commit and creates a GitHub release. On
+`main` only, it first writes the version to `package.json` and `src/version.ts`, adds the release notes
+to `CHANGELOG.md`, and commits them: a prerelease commits nothing, so `alpha` never changes the lines
+that `main`'s release commit changes, and pull requests from `alpha` to `main` don't conflict on them.
+It then builds the tag, with the release's version written into it (`scripts/write_version.sh`), and
+publishes it to npm as [@smarter.sh/api](https://www.npmjs.com/package/@smarter.sh/api), with npm's
+trusted publishing and a provenance statement: a release from `main` with the `latest` dist-tag, and a
+prerelease with `alpha` or `beta`. A release on `main` is then merged back into `alpha` and `beta`,
+with a plain merge that fails, for a person to resolve, if the code conflicts. `feat` commits are minor releases, `fix` and `perf` commits are patches, and a
 `BREAKING CHANGE:` footer is a major release. See `release.config.js`.
 
 `make release` publishes by hand, from `main`, with an npm token that may publish to the

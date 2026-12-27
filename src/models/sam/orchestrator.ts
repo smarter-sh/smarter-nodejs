@@ -1,7 +1,7 @@
 /**
- * The SAM type of the `Orchestrator` kind, generated from the Smarter Project's JSON Schema.
+ * The manifest of an Orchestrator: several LLMClients that work together on one objective.
  *
- * Do not edit: run `make sam-models`. See `src/models/sam/index.ts`.
+ * See [Orchestrator](https://docs.smarter.sh/smarter-resources/smarter-orchestrator.html) in the Smarter documentation.
  */
 
 /**
@@ -9,32 +9,33 @@
  */
 export type HarnessRole = "planner" | "executor" | "critic" | "router" | "summarizer" | "tool_caller";
 /**
- * How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, voting or debate. Supervisor needs a harness with role planner, router one with role router, and voting and debate at least two harnesses.
+ * How the Orchestrator coordinates its LLMClients: sequential, parallel, supervisor, router, semantic_router, voting or debate. Supervisor needs a harness with role planner, router one with role router, semantic_router example prompts in each harness's config, and voting and debate at least two harnesses.
  */
-export type OrchestrationStrategy = "sequential" | "parallel" | "supervisor" | "router" | "voting" | "debate";
+export type OrchestrationStrategy =
+  "sequential" | "parallel" | "supervisor" | "router" | "semantic_router" | "voting" | "debate";
 
 /**
- * Smarter API Manifest - Orchestrator.
+ * The manifest of an Orchestrator: several LLMClients that work together on one objective.
  */
 export interface SAMOrchestrator {
   /**
-   * apiVersion[String]: Required. The API version of the AbstractSAMBase.
+   * The version of the manifest's format: smarter.sh/v1.
    */
   apiVersion: string;
   /**
-   * kind[String]: Required. The kind of resource described by the manifest.
+   * The kind of resource that the manifest declares.
    */
   kind: string;
   metadata: SAMOrchestratorMetadata;
   spec: SAMOrchestratorSpec;
   /**
-   * Orchestrator.status[obj]: Optional, Read-only. Stateful status information about the Orchestrator.
+   * What Smarter reports about the Orchestrator. Read only: it is ignored when a manifest is applied.
    */
   status?: SAMOrchestratorStatus | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Orchestrator.metadata[obj]: Required, the Orchestrator metadata.
+ * The name, description, version, tags and annotations of the Orchestrator.
  */
 export interface SAMOrchestratorMetadata {
   /**
@@ -44,59 +45,60 @@ export interface SAMOrchestratorMetadata {
     [k: string]: string | undefined;
   } | null;
   /**
-   * The description for this resource. Be brief. Keep it under 255 characters.
+   * The purpose of the resource, in fewer than 255 characters.
    */
   description: string | null;
   /**
-   * The camelCase name of the manifest resource
+   * The name of the resource, in snake case, e.g. support_bot. At most 50 characters.
    */
   name: string;
   /**
-   * The tags of the manifest. Used for generic resource categorization and search. Example: ['tag1', 'tag2']
+   * Labels for categorizing and finding resources. Example: ['support', 'english'].
    */
   tags?: string[] | null;
   /**
-   * The semantic version of the manifest. Example: 0.1.0
+   * The author's own version of the manifest, as a semantic version, e.g. 0.1.0.
    */
   version: string | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Orchestrator.spec[obj]: Required, the Orchestrator specification.
+ * The settings of the Orchestrator.
  */
 export interface SAMOrchestratorSpec {
   config: SAMOrchestratorSpecConfig;
+  /**
+   * Who may see the resource: private or shared. A private resource is visible to its owner only, not even to the admins of the owner's account. A shared resource is also visible to the members of the owner's account, and of the accounts that it shares its resources with. Optional. The default is private, so applying a manifest without it makes the resource private. Only the Smarter account's own resources default to shared. Example: shared.
+   */
+  sharing?: ("private" | "shared") | null;
   [k: string]: unknown | undefined;
 }
 /**
- * Orchestrator.spec.config[object]. The configuration for the Orchestrator.
+ * The LLMClients that work together, and the strategy that coordinates them.
  */
 export interface SAMOrchestratorSpecConfig {
   /**
-   * LLMClients (Harnesses) that participate in this Orchestrator.
+   * The LLMClients that work together, and the role of each.
    *
    * @minItems 1
    */
   harnesses: [SAMOrchestratorHarnessConfig, ...SAMOrchestratorHarnessConfig[]];
   /**
-   * Whether the Orchestrator is active.
+   * Whether the Orchestrator can be run.
    */
   isActive?: boolean;
   /**
-   * Upper bound on orchestration loop iterations.
+   * The largest number of iterations before the Orchestrator stops.
    */
   maxIterations?: number;
   strategy?: OrchestrationStrategy;
   [k: string]: unknown | undefined;
 }
 /**
- * A single LLMClient (Harness) membership within the Orchestrator.
+ * One of the LLMClients of an Orchestrator, and its role.
  *
- * Mirrors smarter.apps.orchestrator.models.OrchestratorHarness. The
- * llmClientName is a reference by name, not by primary key, resolved at
- * apply time: in accountNumber's account if given, which may be another
- * account, e.g. a department's, otherwise the nearest of the owner's account
- * tree (ADR-036, ADR-037).
+ * `llmClientName` is resolved when the manifest is applied: in the account of `accountNumber` if it is given,
+ * and otherwise to the nearest LLMClient of that name in the owner's account tree (ADR-036, ADR-037).
  */
 export interface SAMOrchestratorHarnessConfig {
   /**
@@ -104,66 +106,79 @@ export interface SAMOrchestratorHarnessConfig {
    */
   accountNumber?: string | null;
   /**
-   * Per-membership overrides (e.g. temperature, system prompt fragment, tool allowlist).
+   * Settings that apply to the LLMClient only in this Orchestrator, e.g. its temperature. In the semantic_router strategy, they include the LLMClient's route: utterances, a list of example prompts that it answers; threshold, the similarity to one of them that an objective must reach, from 0 to 1, 0.3 by default; and fallback, true for the one LLMClient that answers the objectives that match no route.
    */
   config?: {
     [k: string]: unknown | undefined;
   };
   /**
-   * Relative ordering for sequential/supervisor strategies.
+   * The position of the LLMClient in the order in which they run. Used by the sequential and supervisor strategies.
    */
   executionOrder?: number;
   /**
-   * Whether this LLMClient's membership in the Orchestrator is active.
+   * Whether the LLMClient takes part. An inactive one is skipped.
    */
   isActive?: boolean;
   /**
-   * Name of an existing LLMClient to attach as a Harness.
+   * The name of the LLMClient.
    */
   llmClientName: string;
   role?: HarnessRole;
   [k: string]: unknown | undefined;
 }
 /**
- * Smarter API Orchestrator Manifest - Status class.
+ * The owner of an Orchestrator, as `smarter describe` reports it.
  */
 export interface SAMOrchestratorStatus {
   /**
-   * Orchestrator.status.account_number: The account owner of this Orchestrator. Read only.
+   * The account number of the Orchestrator's owner. Read only.
    */
   accountNumber: string;
   /**
-   * The date in which this resource was created. Read only.
+   * When the resource was created. Read only.
    */
   created: string;
   /**
-   * dependencies[List]: The resources that depend on this resource, and that must be deleted, or stop referring to it, before it can be deleted. Lists only the resources that you can read. Read only.
+   * The resources that refer to this one. It can't be deleted until each of them is deleted, or no longer refers to it. Lists only the resources that you can read. Read only.
    */
   dependencies?: SAMDependency[] | null;
   /**
-   * The date in which this resource was most recently changed. Read only.
+   * When the resource was last changed. Read only.
    */
   modified: string;
   /**
-   * recordLocator[String]: An optional identifier used to locate the resource record associated with this manifest. Read only.
+   * The resource's unique identifier in Smarter's reports and logs. Read only.
    */
   recordLocator: string;
   /**
-   * Orchestrator.status.username: The Smarter user who created this Orchestrator. Read only.
+   * The username of the Orchestrator's owner. Read only.
    */
   username: string;
   [k: string]: unknown | undefined;
 }
 /**
- * A resource that depends on the resource that a manifest describes.
+ * A reference to a dependent resource, in the `status.dependencies` of a manifest.
+ *
+ * A resource can't be deleted while other resources refer to it. `status.dependencies` lists them. For example, if
+ * the LLMClient `support_bot` lists the Guardrail `pii_redactor` in its `spec.guardrails`, then `describe`
+ * returns the Guardrail with the dependency `{"kind": "LLMClient", "name": "support_bot"}`. To delete the Guardrail,
+ * first remove it from the LLMClient's manifest, or delete the LLMClient.
+ *
+ * The list contains only the resources that the caller may read. A deletion can therefore fail although the list is
+ * empty, because a resource in another account refers to this one.
+ *
+ * **Fields**
+ *
+ * - `kind`: the dependent resource's SAM kind.
+ * - `name`: the dependent resource's name.
  */
 export interface SAMDependency {
   /**
-   * kind[String]: The SAM kind of the resource that depends on this resource, e.g. LLMClient. Read only.
+   * The dependent resource's SAM kind, e.g. LLMClient. Read only.
    */
   kind: string;
   /**
-   * name[String]: The name of the resource that depends on this resource. Read only.
+   * The dependent resource's name, e.g. support_bot. Read only.
    */
   name: string;
   [k: string]: unknown | undefined;

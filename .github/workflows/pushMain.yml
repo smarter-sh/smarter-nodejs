@@ -5,15 +5,25 @@
 #
 #   test               the whole of test.yml (type-check, lint, unit tests)
 #   build              the whole of build.yml (build dist/, check the package)
-#   semantic-release   version, CHANGELOG.md, tag, GitHub release. See
+#   semantic-release   tag and GitHub release; on main, also the version and
+#                      CHANGELOG.md, committed before the tag. See
 #                      release.config.js. Runs only if test and build passed.
-#   publish            build the new tag and publish it to npm, with the
-#                      latest dist-tag from main, and alpha or beta from those
-#                      branches, so that `npm install @smarter.sh/api` never
-#                      gets a prerelease
+#   publish            build the new tag, with the release's version written
+#                      into it, and publish it to npm, with the latest dist-tag
+#                      from main, and alpha or beta from those branches, so
+#                      that `npm install @smarter.sh/api` never gets a
+#                      prerelease
 #   merge-main         after a release on main, merge main into alpha and beta,
-#                      so that the next pull request from alpha starts from
-#                      the release commit instead of conflicting with it
+#                      so that they have its tag, and the next prerelease
+#                      counts from it
+#
+# Only main commits release files (release.config.js). A prerelease from alpha
+# or beta tags the pushed commit as it is, and the publish job writes its
+# version into package.json and src/version.ts before it builds. So alpha and
+# beta never change the lines that main's release commit changes, and neither
+# merge-main nor the next pull request from alpha to main can conflict on
+# them. merge-main is a plain merge: a conflict in the code fails the job, for
+# a person to merge by hand.
 #
 # A push whose commits since the last tag are all docs, test, style or refactor
 # releases nothing, and publishes nothing. semantic-release's own commit ends
@@ -27,6 +37,15 @@
 # publish job fails after a release, fix the cause and use "Re-run failed
 # jobs": it publishes the same tag again, unless that version is already on
 # npm, which never accepts the same version twice.
+#
+# If semantic-release fails after it pushed the tag (e.g. a GitHub error while
+# it pushes its git notes), the tag exists but publish never ran, and the next
+# run finds nothing to release. Run this workflow by hand with republish set to
+# the tag's version (1.2.3, no "v"): it skips semantic-release and merge-main,
+# and runs test, build and publish on that tag, with the same trusted
+# publisher. It refuses a version that has no tag, or that npm already has.
+#
+#   gh workflow run pushMain.yml --ref main -f republish=1.2.3
 #
 # A package's first version can't be published this way: npm configures a
 # trusted publisher only on a package that already exists. For a new package,
@@ -42,6 +61,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      republish:
+        description: "Publish this existing release's tag to npm (e.g. 1.2.3), instead of releasing. Empty: release as a push does."
+        type: string
+        default: ""
   push:
     branches:
       - main
@@ -74,8 +98,9 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.PAT }}
       NODE_ENV: test
     outputs:
-      new_release_published: ${{ steps.semantic.outputs.new_release_published }}
-      version: ${{ steps.semantic.outputs.version }}
+      # one of the two steps runs: semantic, or republish.
+      new_release_published: ${{ steps.semantic.outputs.new_release_published || steps.republish.outputs.new_release_published }}
+      version: ${{ steps.semantic.outputs.version || steps.republish.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,21 +118,43 @@ jobs:
 
       - name: Semantic Release
         id: semantic
-        # A release commits CHANGELOG.md and the version (@semantic-release/git), so HEAD moves.
+        if: ${{ !inputs.republish }}
+        # A release writes new_release_published=true and its version into $GITHUB_OUTPUT
+        # (@semantic-release/exec's successCmd, release.config.js). HEAD can't tell: a
+        # prerelease commits nothing.
         run: |
-          before=$(git rev-parse HEAD)
           npx semantic-release
-          if [[ "$(git rev-parse HEAD)" != "$before" ]]; then
-            echo "new_release_published=true" >> "$GITHUB_OUTPUT"
-            echo "version=$(node -p 'JSON.parse(require("fs").readFileSync("package.json", "utf8")).version')" >> "$GITHUB_OUTPUT"
-          else
-            echo "new_release_published=false" >> "$GITHUB_OUTPUT"
-          fi
+          grep -qx 'new_release_published=true' "$GITHUB_OUTPUT" \
+            || echo "new_release_published=false" >> "$GITHUB_OUTPUT"
         env:
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: github-actions[bot]@users.noreply.github.com
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: github-actions[bot]@users.noreply.github.com
+
+      # a release whose tag semantic-release pushed, but that never reached npm.
+      - name: Republish an existing release
+        id: republish
+        if: ${{ inputs.republish }}
+        shell: bash
+        env:
+          VERSION: ${{ inputs.republish }}
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)\.[0-9]+)?$ ]]; then
+            echo "::error::republish must be a release's version, e.g. 1.2.3 or 1.2.3-alpha.4, not $VERSION"
+            exit 1
+          fi
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null; then
+            echo "::error::there is no tag v$VERSION"
+            exit 1
+          fi
+          if npm view "@smarter.sh/api@$VERSION" version > /dev/null 2>&1; then
+            echo "::error::npm already has @smarter.sh/api@$VERSION"
+            exit 1
+          fi
+          echo "new_release_published=true" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Republishing v$VERSION"
 
   publish:
     name: Publish to npm
@@ -124,7 +171,8 @@ jobs:
     env:
       VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
-      # the release's tag, which carries the version in package.json and src/version.ts.
+      # the release's tag. On main, its release commit carries the version in package.json and
+      # src/version.ts; a prerelease's tag doesn't, since only main commits them.
       - name: Checkout the release's tag
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -139,6 +187,19 @@ jobs:
 
       - name: Install dependencies
         run: npm ci --include=dev
+
+      # the same script that semantic-release ran (release.config.js), so the format lives in one
+      # place. A no-op on main's tag; on a prerelease's, it writes the prerelease's version.
+      # A tag from before the script (December 2026, e.g. v1.1.1, republished) has none: a release
+      # tag from main already holds its version, and the import check below fails on any other.
+      - name: Write the release's version
+        shell: bash
+        run: |
+          if [[ -f scripts/write_version.sh ]]; then
+            scripts/write_version.sh "$VERSION"
+          else
+            echo "v$VERSION has no scripts/write_version.sh: keeping the version that its release commit wrote"
+          fi
 
       # 1.2.3 is published as latest, and 1.2.3-alpha.4 and 1.2.3-beta.5 as alpha and beta.
       - name: Dist-tag
@@ -186,7 +247,7 @@ jobs:
 
   merge-main:
     needs: semantic-release
-    if: needs.semantic-release.outputs.new_release_published == 'true' && github.ref == 'refs/heads/main'
+    if: needs.semantic-release.outputs.new_release_published == 'true' && github.ref == 'refs/heads/main' && !inputs.republish
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

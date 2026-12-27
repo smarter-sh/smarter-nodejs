@@ -11,14 +11,16 @@ import { OrchestrationRun, Orchestrator, Secret, Vectorsearch, VectorsearchResul
 import { Plugin } from "../models/plugin.ts";
 import { resourceId, SmarterKindResource } from "./base.ts";
 
-/** The manifest kinds of plugins. */
+/** The manifest kinds of plugins. `Plugin` is the deprecated name of `StaticPlugin`. */
 export const PLUGIN_KINDS: readonly string[] = [
-  "Plugin",
+  "StaticPlugin",
   "ApiPlugin",
   "SkillPlugin",
   "SqlPlugin",
   "WebsearchPlugin",
   "ImageSearchPlugin",
+  "FileLibraryPlugin",
+  "Plugin",
 ];
 
 /**
@@ -37,9 +39,10 @@ export class Secrets extends SmarterKindResource<typeof Secret> {
  *
  * A plugin's manifest kind is its class, e.g. `ApiPlugin` or `SqlPlugin`. {@link Plugins.apply}
  * accepts any of them, and {@link Plugins.describe} and {@link Plugins.delete} look the kind up by name.
+ * {@link Plugins.exampleManifest} and {@link Plugins.jsonSchema} are those of a `StaticPlugin`.
  */
 export class Plugins extends SmarterKindResource<typeof Plugin> {
-  readonly kind = "Plugin";
+  readonly kind = "StaticPlugin";
   readonly path = "plugins/";
   readonly model = Plugin;
 

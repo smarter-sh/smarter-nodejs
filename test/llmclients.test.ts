@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   BadRequestError,
-  NotFoundError,
+  PromptChatApiAnthropicRequest,
+  PromptChatApiPromptResult,
   ResourceNotFoundError,
   SmarterError,
   SmarterPromptError,
@@ -99,16 +100,17 @@ describe("LLMClients", () => {
     expect(new URL(platform.lastRequest.url).searchParams.has("verbose")).toBe(false);
   });
 
-  it("providerRequest() returns the body that Smarter sends to the LLM provider", async () => {
-    platform.route("POST", "llm-clients/5/provider-request/", { fixture: "provider_request" });
-    const body = await platform.client.llmClients.providerRequest(5, { sessionKey: "abc" });
-    expect([body.model, body.temperature, body.max_completion_tokens, body.tool_choice]).toEqual([
+  it("prompt() in the web console's workbench returns the body that Smarter sends to the LLM provider", async () => {
+    platform.route("POST", "llm-clients/5/prompt/", { fixture: "prompt_workbench" });
+    const response = await platform.client.llmClients.prompt(5, "What is (3 + 5) * 2?", { sessionKey: "k" });
+    const body = response.data.smarter_provider_request;
+    expect([body?.model, body?.temperature, body?.max_completion_tokens, body?.tool_choice]).toEqual([
       "gpt-4o-mini",
       1,
       4096,
       "auto",
     ]);
-    expect(body.messages.map((message) => message.role)).toEqual([
+    expect(body?.messages.map((message) => message.role)).toEqual([
       "system",
       "assistant",
       "user",
@@ -116,20 +118,29 @@ describe("LLMClients", () => {
       "tool",
       "assistant",
     ]);
-    expect(body.messages.some((message) => message.role.startsWith("smarter"))).toBe(false);
-    expect(body.tools?.[0]?.["type"]).toBe("function");
-    expect(body.reasoning_effort).toBeUndefined();
-    expect(await platform.requestJson()).toEqual({ session_key: "abc" });
-    await platform.client.llmClients.providerRequest(5);
-    expect(await platform.requestJson()).toEqual({ session_key: null });
   });
 
-  it("providerRequest() of an LLMClient that the user may not read is a NotFoundError", async () => {
-    platform.route("POST", "llm-clients/5/provider-request/", {
-      status: 404,
-      json: { error: { errorClass: "NotFound", description: "Not found." } },
-    });
-    await expect(platform.client.llmClients.providerRequest(5)).rejects.toBeInstanceOf(NotFoundError);
+  it("reads a prompt's provider request in the api that it is in: OpenAI's, or Anthropic's", () => {
+    const messages = [{ role: "user", content: "hi" }];
+    const result = (request: object) =>
+      PromptChatApiPromptResult.parse({ status: 200, smarter_provider_request: request }).smarter_provider_request;
+    // a tool message is valid in OpenAI's api only.
+    const openAi = {
+      model: "gpt-4o-mini",
+      messages: [...messages, { role: "tool", content: "16", tool_call_id: "a" }],
+    };
+    expect(result(openAi)).toEqual(openAi);
+    const anthropic = { model: "claude-opus-5-5", messages, max_tokens: 10, system: "Be brief." };
+    expect(result(anthropic)).toEqual(anthropic);
+    // Anthropic's request fails without max_tokens, which only its api has.
+    expect(PromptChatApiAnthropicRequest.safeParse(openAi).success).toBe(false);
+    expect(PromptChatApiAnthropicRequest.safeParse(anthropic).success).toBe(true);
+  });
+
+  it("prompt() outside the workbench has no provider request", async () => {
+    platform.route("POST", "llm-clients/5/prompt/", { fixture: "prompt" });
+    const response = await platform.client.llmClients.prompt(5, "Hello", { sessionKey: "k" });
+    expect(response.data.smarter_provider_request).toBeUndefined();
   });
 
   it("chat() asks for the short configuration, which has what a chat needs", async () => {

@@ -1,6 +1,6 @@
 ---
 name: smarter-sphinx-docs
-description: Use when adding or editing the smarter-nodejs SDK's documentation, which lives in the Smarter Project's Sphinx docs (../smarter/docs/source/smarter-framework/smarter-nodejs*, published to docs.smarter.sh), or when regenerating the SDK's api reference pages from its TSDoc comments. Covers where each page goes, the generated reference and why it is generated, the evergreen-prose rule, and how to verify without the platform's 20-minute build.
+description: Use when adding or editing the smarter-nodejs SDK's documentation, which lives in the Smarter Project's Sphinx docs (../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs*, published to docs.smarter.sh), or when regenerating the SDK's api reference pages from its TSDoc comments. Covers where each page goes, the generated reference and why it is generated, the evergreen-prose rule, and how to verify without the platform's 20-minute build.
 ---
 
 # The SDK's Sphinx Documentation
@@ -9,15 +9,15 @@ The SDK has no docs folder of its own. Its documentation is a section of the
 platform's docs, in the platform's repository, beside the Python SDK's, so that
 docs.smarter.sh is one site:
 
-| Content                                        | Location (in `../smarter/docs/source/`)                                  |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| The SDK's landing page: what it is, SDK vs CLI | `smarter-framework/smarter-nodejs.rst`, in `apis-and-sdks.rst`'s toctree |
-| Guides: configuration, manifests, chat, ...    | `smarter-framework/smarter-nodejs/<topic>.rst`                           |
-| The api reference, **generated**               | `smarter-framework/smarter-nodejs/reference/**`                          |
-| The SDK's own architecture decisions           | Not here: `doc/adr/` in this repository                                  |
+| Content                                        | Location (in `../smarter/docs/source/`)                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| The SDK's landing page: what it is, SDK vs CLI | `smarter-framework/smarter-sdks/smarter-nodejs.rst`, in `smarter-sdks.rst`'s toctree |
+| Guides: configuration, manifests, chat, ...    | `smarter-framework/smarter-sdks/smarter-nodejs/<topic>.rst`                          |
+| The api reference, **generated**               | `smarter-framework/smarter-sdks/smarter-nodejs/reference/**`                         |
+| The SDK's own architecture decisions           | Not here: `doc/adr/` in this repository                                              |
 
 The guides mirror the Python SDK's guides
-(`smarter-framework/smarter-python/<topic>.rst`): the same topics, in the same
+(`smarter-framework/smarter-sdks/smarter-python/<topic>.rst`): the same topics, in the same
 order, with the same examples in TypeScript. When you change one, check whether
 the other needs the same change.
 
@@ -34,7 +34,7 @@ domain directives (`.. js:class::`, `.. js:method::`, `.. js:function::`), which
 need no Sphinx extension:
 
 ```console
-npm run reference          # writes into ../smarter/docs/source/smarter-framework/smarter-nodejs/reference/
+npm run reference          # writes into ../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs/reference/
 ```
 
 - **Never edit the generated pages.** Fix the doc comment (`smarter-tsdoc`) and
@@ -68,8 +68,8 @@ npm run reference          # writes into ../smarter/docs/source/smarter-framewor
 
    ```console
    cd ../smarter && skills/smarter-sphinx-docs/scripts/check-docs.sh \
-     docs/source/smarter-framework/smarter-nodejs.rst docs/source/smarter-framework/smarter-nodejs/*.rst \
-     docs/source/smarter-framework/smarter-nodejs/reference/*.rst
+     docs/source/smarter-framework/smarter-sdks/smarter-nodejs.rst docs/source/smarter-framework/smarter-sdks/smarter-nodejs/*.rst \
+     docs/source/smarter-framework/smarter-sdks/smarter-nodejs/reference/*.rst
    ```
 
 2. The reST itself, with a build of **only the SDK's pages**, which takes

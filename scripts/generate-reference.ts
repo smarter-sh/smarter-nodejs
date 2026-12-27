@@ -4,7 +4,7 @@
  * Sphinx can't read TypeScript, so `npm run reference` runs TypeDoc, which writes the SDK's exported
  * api and doc comments to `build/typedoc.json`, then this script writes them as Sphinx's built-in
  * JavaScript domain directives (`.. js:class::`, `.. js:method::`, `.. js:function::`), which need
- * no Sphinx extension, into `../smarter/docs/source/smarter-framework/smarter-nodejs/reference/`.
+ * no Sphinx extension, into `../smarter/docs/source/smarter-framework/smarter-sdks/smarter-nodejs/reference/`.
  * See ADR-012 and skills/smarter-sphinx-docs. Never edit the generated pages: fix the doc comment,
  * and regenerate.
  *
@@ -18,7 +18,7 @@ import { join, resolve } from "node:path";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const SMARTER = resolve(ROOT, process.argv[2] ?? "../smarter");
-const OUTPUT = join(SMARTER, "docs", "source", "smarter-framework", "smarter-nodejs", "reference");
+const OUTPUT = join(SMARTER, "docs", "source", "smarter-framework", "smarter-sdks", "smarter-nodejs", "reference");
 
 // TypeDoc's reflection kinds.
 const KIND = {
@@ -162,7 +162,9 @@ function body(comment: Comment | undefined, indent: string): string[] {
     if (tag.tag === "@example") {
       lines.push("", "**Example**", "", ...fence(inline(tag.content).trim()).split("\n"));
     } else if (tag.tag === "@deprecated") {
-      lines.push("", `.. deprecated:: ${inline(tag.content).trim() || "next"}`);
+      // Sphinx's own deprecated directive takes a version, and these notices are sentences.
+      const notice = inline(tag.content).trim().split("\n");
+      lines.push("", ".. admonition:: Deprecated", "", ...notice.map((line) => (line ? `   ${line}` : "")));
     }
   }
   return lines.map((line) => (line ? indent + line : line));

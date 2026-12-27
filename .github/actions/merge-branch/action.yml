@@ -1,6 +1,16 @@
 ---
 #------------------------------------------------------------------------------
-# Merge one branch into another.
+# Merge one branch into another, e.g. main into alpha after a release.
+#
+# A plain merge, never one that picks a side. Only main commits the release
+# files (CHANGELOG.md and the versions, release.config.js), so merging main
+# into alpha or beta can't conflict on them. A conflict here is a conflict in
+# the code, and a person must resolve it: the merge is aborted, nothing is
+# pushed, and the step fails. (-Xtheirs, which this action used before, would
+# have silently dropped alpha's side of every conflicting hunk.)
+#
+# A target branch that doesn't exist, e.g. a repository without beta, is
+# skipped, with a notice.
 #------------------------------------------------------------------------------
 name: Merge
 description: "Merge one branch into another"
@@ -38,7 +48,23 @@ runs:
     - name: Merge
       id: merge
       shell: bash
+      env:
+        SOURCE: ${{ inputs.source-branch }}
+        TARGET: ${{ inputs.target-branch }}
+        TOKEN: ${{ inputs.github-token }}
+        # owner/name, e.g. smarter-sh/smarter-nodejs.
+        REPOSITORY: ${{ github.repository }}
       run: |
+        # ls-remote --exit-code exits 2 when the branch doesn't exist. Any other failure is an error.
+        status=0
+        git ls-remote --exit-code --heads origin "$TARGET" > /dev/null || status=$?
+        if [[ "$status" == 2 ]]; then
+          echo "::notice::There is no $TARGET branch, so $SOURCE is not merged into it."
+          exit 0
+        elif [[ "$status" != 0 ]]; then
+          echo "::error::Couldn't list the $TARGET branch (git ls-remote exited $status)."
+          exit 1
+        fi
         git config --local user.email "action@github.com"
         git config --local user.name "GitHub Action"
         # Merge origin/<source>, not the local branch. actions/checkout
@@ -48,12 +74,15 @@ runs:
         # the release tag unreachable from the target branch, so its own
         # semantic-release run computed the same version again and failed
         # with "tag already exists".
-        git fetch origin ${{ inputs.source-branch }} ${{ inputs.target-branch }}
-        git checkout ${{ inputs.target-branch }}
-        git merge -Xtheirs origin/${{ inputs.source-branch }}
-        # github.repository is owner/name, e.g. smarter-sh/smarter-nodejs.
-        git remote set-url origin https://x-access-token:${{ inputs.github-token }}@github.com/${{ github.repository }}.git
-        git push origin ${{ inputs.target-branch }}
+        git fetch origin "$SOURCE" "$TARGET"
+        git checkout "$TARGET"
+        if ! git merge --no-edit "origin/$SOURCE"; then
+          git merge --abort || true
+          echo "::error::origin/$SOURCE does not merge cleanly into $TARGET: a conflict in the code, since only main changes the release files. Nothing was pushed. A person must merge $SOURCE into $TARGET by hand, resolve the conflict, and push."
+          exit 1
+        fi
+        git remote set-url origin "https://x-access-token:${TOKEN}@github.com/${REPOSITORY}.git"
+        git push origin "$TARGET"
 
     - name: Checkout current branch
       shell: bash
