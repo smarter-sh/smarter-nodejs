@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 
 
+## [1.2.0](https://github.com/smarter-sh/smarter-nodejs/compare/v1.1.1...v1.2.0) (2026-12-27)
+
+### Features
+
+* **models:** add the StaticPlugin and AuthToken kinds ([#60](https://github.com/smarter-sh/smarter-nodejs/issues/60)) ([a4dc0fd](https://github.com/smarter-sh/smarter-nodejs/commit/a4dc0fdc1e88ce0cb320d5189ee28911514af512)), closes [#43](https://github.com/smarter-sh/smarter-nodejs/issues/43)
+
 ## [1.1.1](https://github.com/smarter-sh/smarter-nodejs/compare/v1.1.0...v1.1.1) (2026-11-25)
 
 ### Bug Fixes
