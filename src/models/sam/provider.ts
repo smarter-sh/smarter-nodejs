@@ -80,7 +80,7 @@ export interface SAMProviderSpecProvider {
    */
   base_url?: string | null;
   /**
-   * The path, below base_url, that Smarter requests to test the connection.
+   * The path, below base_url, that Smarter requests to test the connection and the API key, e.g. /models. It must answer a GET request with status 200.
    */
   connectivity_test_path?: string | null;
   /**
