@@ -6518,7 +6518,8 @@ export const SAM_SCHEMAS: Readonly<Record<string, object>> = {
           connectivity_test_path: {
             anyOf: [{ type: "string" }, { type: "null" }],
             default: "",
-            description: "The path, below base_url, that Smarter requests to test the connection.",
+            description:
+              "The path, below base_url, that Smarter requests to test the connection and the API key, e.g. /models. It must answer a GET request with status 200.",
           },
           contact_email: {
             anyOf: [{ format: "email", type: "string" }, { type: "null" }],
